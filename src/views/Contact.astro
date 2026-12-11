@@ -10,7 +10,8 @@ const t = ui.pages.contact;
 ---
 
 <BaseLayout title={t.title} description={t.description}>
-	<section class="section contact">
+	<section class="section contact bg-grid">
+		<span class="glow" aria-hidden="true"></span>
 		<div class="container contact-grid">
 			<div>
 				<p class="eyebrow">{t.eyebrow}</p>
@@ -31,7 +32,13 @@ const t = ui.pages.contact;
 
 <style>
 	.contact {
-		background: radial-gradient(800px 360px at 90% -20%, rgba(140, 82, 255, 0.14), transparent 60%), var(--surface);
+		overflow: hidden;
+	}
+	.glow {
+		top: -240px;
+		right: -160px;
+		width: 620px;
+		height: 620px;
 	}
 	.contact-grid {
 		display: grid;

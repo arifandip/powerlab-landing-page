@@ -14,7 +14,11 @@ const wa = whatsappUrl(t.whatsappMessage);
 ---
 
 <section class="cta">
-	<div class="container cta-inner">
+	<div class="container">
+		<div class="cta-panel bg-grid">
+		<span class="glow glow-a" aria-hidden="true"></span>
+		<span class="glow glow-b" aria-hidden="true"></span>
+		<div class="cta-inner">
 		<div>
 			<h2>{title}</h2>
 			<p>{text}</p>
@@ -33,16 +37,36 @@ const wa = whatsappUrl(t.whatsappMessage);
 				)
 			}
 		</div>
+		</div>
 	</div>
 </section>
 
 <style>
 	.cta {
 		padding: 4.5rem 0;
-		background:
-			radial-gradient(600px 300px at 90% 0%, rgba(255, 255, 255, 0.15), transparent 60%),
-			linear-gradient(135deg, var(--brand-dark), var(--brand));
-		color: #fff;
+	}
+	.cta-panel {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid rgba(183, 148, 255, 0.4);
+		border-radius: 28px;
+		padding: clamp(2rem, 5vw, 3.5rem);
+		background: linear-gradient(135deg, #1f1442, #120c26 60%);
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+			0 30px 80px rgba(0, 0, 0, 0.5),
+			0 0 60px rgba(140, 82, 255, 0.2);
+	}
+	.glow-a {
+		top: -260px;
+		right: -120px;
+		width: 600px;
+		height: 600px;
+	}
+	.glow-b {
+		bottom: -320px;
+		left: -180px;
+		opacity: 0.6;
 	}
 	.cta-inner {
 		display: grid;
@@ -51,10 +75,10 @@ const wa = whatsappUrl(t.whatsappMessage);
 		align-items: center;
 	}
 	h2 {
-		color: #fff;
+		color: var(--ink);
 	}
 	p {
-		color: rgba(255, 255, 255, 0.88);
+		color: var(--ink-soft);
 		margin: 0;
 		max-width: 620px;
 	}
@@ -62,12 +86,19 @@ const wa = whatsappUrl(t.whatsappMessage);
 		justify-content: flex-end;
 	}
 	.btn-light {
-		background: #fff;
-		color: var(--brand-ink);
+		background: var(--brand-strong);
+		color: #fff;
+		box-shadow: 0 8px 28px rgba(140, 82, 255, 0.45);
+	}
+	.btn-light:hover {
+		background: var(--brand-hover);
 	}
 	.btn-outline-light {
-		border-color: rgba(255, 255, 255, 0.6);
-		color: #fff;
+		border-color: var(--line-strong);
+		color: var(--ink);
+	}
+	.btn-outline-light:hover {
+		border-color: var(--brand);
 	}
 	@media (max-width: 860px) {
 		.cta-inner {

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import OfferGrid from '../components/OfferGrid.astro';
+import Icon from '../components/Icon.astro';
 import ArchitectureGuide from '../components/ArchitectureGuide.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import CTASection from '../components/CTASection.astro';
@@ -16,7 +17,7 @@ const { FULL_STACK_OFFERS } = getContent(lang);
 
 <BaseLayout title={t.title} description={t.description}>
 	<PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} />
-	<OfferGrid eyebrow={t.offersEyebrow} title={t.offersTitle} offers={FULL_STACK_OFFERS} />
+	<OfferGrid eyebrow={t.offersEyebrow} title={t.offersTitle} offers={FULL_STACK_OFFERS} icons={['code', 'rocket', 'search', 'cloud']} />
 	<section class="section section-alt">
 		<div class="container">
 			<div class="section-head">
@@ -26,7 +27,10 @@ const { FULL_STACK_OFFERS } = getContent(lang);
 			<div class="grid grid-3">
 				{
 					t.stacks.map((s) => (
-						<article class:list={['card', 'stack', `stack-${s.tone}`]}>
+						<article class:list={['card', 'accent-top', `tone-${s.tone}`]}>
+							<span class="icon-badge">
+								<Icon name={s.tone === 'az' ? 'cloud' : s.tone === 'cf' ? 'bolt' : 'flow'} />
+							</span>
 							<h3>{s.name}</h3>
 							<p class="stack-text">{s.text}</p>
 							<ul class="check-list">
@@ -69,15 +73,6 @@ const { FULL_STACK_OFFERS } = getContent(lang);
 </BaseLayout>
 
 <style>
-	.stack {
-		border-top: 4px solid var(--brand);
-	}
-	.stack-az {
-		border-top-color: var(--accent-azure);
-	}
-	.stack-cf {
-		border-top-color: var(--accent-cf);
-	}
 	.stack-text {
 		color: var(--ink-soft);
 	}

@@ -14,7 +14,7 @@ const { ENGAGEMENTS, PRICE_FALLBACK } = getContent(lang);
 const contact = localizePath(CONTACT_PATH, lang);
 ---
 
-<section class="section" id="engagements">
+<section class="section bg-grid" id="engagements">
 	<div class="container">
 		{
 			showHeader && (
@@ -60,15 +60,21 @@ const contact = localizePath(CONTACT_PATH, lang);
 		margin-bottom: 1.25rem;
 	}
 	.featured {
-		border: 2px solid var(--brand);
-		box-shadow: var(--shadow-lg);
+		border-color: var(--brand);
+		background:
+			radial-gradient(420px 220px at 50% -10%, rgba(140, 82, 255, 0.28), transparent 70%),
+			linear-gradient(180deg, var(--card-hi), var(--card));
+		box-shadow:
+			var(--shadow-lg),
+			0 0 48px rgba(140, 82, 255, 0.25);
 	}
 	.badge {
 		position: absolute;
 		top: -0.8rem;
 		left: 1.5rem;
-		background: var(--brand);
+		background: var(--brand-strong);
 		color: #fff;
+		box-shadow: 0 0 16px rgba(140, 82, 255, 0.6);
 		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 0.2rem 0.65rem;

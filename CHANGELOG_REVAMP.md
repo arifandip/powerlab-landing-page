@@ -4,7 +4,7 @@ Branch: `feat/conversion-revamp` (not merged, not deployed). Date: 11 December 2
 
 ## What this is
 
-The repo held the untouched Cloudflare Astro blog starter. The live powerlab.id site runs as static files on the Cloudflare Worker `cool-art-166a` and its source was not available here, so this branch is a **rebuild**: the live site's copy, metrics and 8 case studies, repositioned for two offers (Power Platform, and custom full-stack builds on Azure and Cloudflare), with a new design in the brand violet `#8c52ff`.
+The repo held the untouched Cloudflare Astro blog starter. The live powerlab.id site runs as static files on the Cloudflare Worker `cool-art-166a` and its source was not available here, so this branch is a **rebuild**: the live site's copy, metrics and 8 case studies, repositioned for two offers (Power Platform, and custom full-stack builds on Azure and Cloudflare), with a new dark design in the brand violet `#8c52ff`.
 
 Nothing here touches the live site. The repo is not linked to `cool-art-166a`. Do not link it to that Worker or run `npm run deploy` until you have reviewed and are ready to replace the live site.
 
@@ -116,6 +116,29 @@ English stays at `/`. Bahasa Indonesia lives under `/id/` (`/id/`, `/id/work`, `
 **Database change:** `roster/schema.sql` has a new `lang` column (`en` or `id`, default `en`). If you already created the `roster_access_requests` table, run once: `ALTER TABLE roster_access_requests ADD COLUMN lang TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'id'));`. If you have not created it yet, nothing to do.
 
 **Files:** `src/i18n/index.ts` (language helpers), `src/i18n/ui.ts` (interface text, EN and ID), `src/data/site.id.ts` (Indonesian content), `src/data/content.ts` (picks the content for a language), `src/views/` (one view per page, shared by both languages), `src/pages/id/` (Indonesian routes), the English routes in `src/pages/` (now thin wrappers), every component in `src/components/`, `src/layouts/BaseLayout.astro`, `src/consts.ts` (location and navigation moved to `src/i18n/ui.ts`), `src/data/site.ts` (types only), the roster files `request.ts`, `decide.ts`, `verify.ts`, `http.ts`, `notify.ts`, `roster/schema.sql`, and `astro.config.mjs` (sitemap languages).
+
+## Dark restyle
+
+The whole site (English and Bahasa Indonesia) now uses a dark theme with the brand violet `#8c52ff` as its one bright accent. It takes only the general style of the reference you shared, so no files, images, icons or layouts from that template are used. The icons are simple line drawings made for this site (`src/lib/icons.ts`).
+
+**What changed**
+- **Colours:** a near-black violet base (`#0a0714`) with slightly lighter cards. Every colour is a token at the top of `src/styles/global.css`.
+- **Backgrounds:** thin grid lines in the hero, page headers and several sections (`.bg-grid`), with soft violet glows behind them (`.glow`).
+- **Cards:** rounder corners (20 to 28px), a faint gradient fill and a glowing line along the top edge.
+- **Icon-led blocks:** an icon tile now leads each solution track, each service on the Power Platform and Full-stack pages, each platform card and the roster's lock.
+- **Infographics:** the hero metrics are now stat tiles with icons. The 4-step process is a milestone line with numbered nodes, which turns vertical on phones. The `/work` stats got matching tiles.
+- **Unchanged:** the "powerlab.id" text logo, all copy, and the page structure. The roster card still works the same way and still shows only blurred placeholders until a request is approved. Unlocked client logos sit on a light tile so dark logos stay visible.
+- The pages a requester or you see from the roster API (approve, reject, unlock) use the same dark look.
+
+**Contrast (WCAG AA)**
+- I checked every text colour against every background it sits on. Body text is 11:1 or higher, secondary text 6.5:1 or higher, and violet text (`#b794ff`) is 6.5:1 or higher.
+- White text on the exact brand violet `#8c52ff` measures 4.4:1, just under the 4.5:1 that AA asks for. So buttons are filled with `#8247fc`, a hair deeper, which gives 4.9:1. `#8c52ff` itself is still used for glows, borders, lines and highlights. The WhatsApp button moved to a deeper green (`#15803d`, 5:1) for the same reason.
+
+**To review**
+- I could not look at the pages in a browser here. Run `npm run dev` and check the home page, `/work` and `/id/` on desktop and phone before merging.
+- `public/og-image.png` (the link preview picture) still has the earlier violet design. Say if you want it redone dark.
+
+**Files:** `src/styles/global.css`, new `src/components/Icon.astro` and `src/lib/icons.ts`, `Hero`, `SolutionTracks`, `OfferGrid` (now takes an `icons` list), `ArchitectureGuide`, `ProcessSteps`, `IndustryStrip`, `CaseStudyCard`, `FeaturedEngagement`, `EngagementModels`, `FAQ`, `CTASection`, `Header`, `Footer`, `PageHero`, `ContactForm`, `ClientRosterCard`, `BaseHead` (theme colour), `src/views/Work.astro`, `Contact.astro`, `PowerPlatform.astro`, `FullStack.astro`, and `src/lib/roster/http.ts` (styles of the roster pages only).
 
 ## Files
 

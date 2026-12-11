@@ -2,6 +2,7 @@
 import { getContent } from '../data/content';
 import { langFromUrl } from '../i18n';
 import { UI } from '../i18n/ui';
+import Icon from './Icon.astro';
 
 interface Props {
 	compact?: boolean;
@@ -10,10 +11,11 @@ const { compact = false } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = UI[lang].architecture;
 const { PLATFORM_GUIDE } = getContent(lang);
-const tones = ['pp', 'az', 'cf'];
+const tones = ['pp', 'az', 'cf'] as const;
+const icons = { pp: 'flow', az: 'cloud', cf: 'bolt' } as const;
 ---
 
-<section class:list={['section', { 'section-alt': !compact }]} id="architecture">
+<section class:list={['section', 'bg-grid', { 'section-alt': !compact }]} id="architecture">
 	<div class="container">
 		<div class="section-head">
 			<p class="eyebrow">{t.eyebrow}</p>
@@ -23,7 +25,10 @@ const tones = ['pp', 'az', 'cf'];
 		<div class="grid grid-3">
 			{
 				PLATFORM_GUIDE.map((p, i) => (
-					<article class:list={['card', 'platform', `platform-${tones[i]}`]}>
+					<article class:list={['card', 'accent-top', `tone-${tones[i]}`]}>
+						<span class="icon-badge">
+							<Icon name={icons[tones[i] ?? 'pp']} />
+						</span>
 						<h3>{p.name}</h3>
 						<p class="best">{p.bestFor}</p>
 						<p class="label">{t.choose}</p>
@@ -43,15 +48,6 @@ const tones = ['pp', 'az', 'cf'];
 </section>
 
 <style>
-	.platform {
-		border-top: 4px solid var(--brand);
-	}
-	.platform-az {
-		border-top-color: var(--accent-azure);
-	}
-	.platform-cf {
-		border-top-color: var(--accent-cf);
-	}
 	.best {
 		color: var(--ink-soft);
 	}

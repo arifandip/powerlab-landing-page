@@ -14,7 +14,8 @@ const lang = langFromUrl(Astro.url);
 const t = UI[lang];
 ---
 
-<section class="page-hero">
+<section class="page-hero bg-grid">
+	<span class="glow" aria-hidden="true"></span>
 	<div class="container">
 		<p class="eyebrow">{eyebrow}</p>
 		<h1>{title}</h1>
@@ -37,9 +38,16 @@ const t = UI[lang];
 
 <style>
 	.page-hero {
-		padding: 4.5rem 0 3.5rem;
-		background: radial-gradient(800px 360px at 90% -20%, rgba(140, 82, 255, 0.16), transparent 60%), var(--surface);
+		position: relative;
+		overflow: hidden;
+		padding: 5rem 0 4rem;
 		border-bottom: 1px solid var(--line);
+	}
+	.glow {
+		top: -260px;
+		right: -140px;
+		width: 620px;
+		height: 620px;
 	}
 	h1 {
 		max-width: 880px;

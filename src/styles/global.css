@@ -1,22 +1,36 @@
 /* Powerlab design tokens and base styles */
 
 :root {
+	color-scheme: dark;
+	/* Brand: Powerlab violet #8c52ff is the one bright accent on a dark base. */
 	--brand: #8c52ff;
-	--brand-dark: #6a2fe0;
-	--brand-soft: #f3ecff;
-	--brand-ink: #1c1036;
-	--ink: #141221;
-	--ink-soft: #4a4760;
-	--muted: #6e6b85;
-	--line: #e7e4f0;
-	--surface: #ffffff;
-	--surface-alt: #faf8ff;
-	--accent-azure: #0a7cd6;
-	--accent-cf: #f38020;
-	--radius: 14px;
-	--radius-sm: 10px;
-	--shadow: 0 1px 2px rgba(20, 18, 33, 0.06), 0 8px 24px rgba(20, 18, 33, 0.06);
-	--shadow-lg: 0 2px 4px rgba(20, 18, 33, 0.06), 0 24px 48px rgba(76, 36, 170, 0.14);
+	/* Button fill: a hair deeper than --brand so white text passes WCAG AA (4.9:1). */
+	--brand-strong: #8247fc;
+	--brand-hover: #7638f0;
+	/* Violet for text and icons on the dark base (7:1 or more on every surface). */
+	--brand-dark: #b794ff;
+	--brand-soft: #261b4a;
+	--brand-ink: #e4d8ff;
+	--brand-glow: rgba(140, 82, 255, 0.35);
+	--bg: #0a0714;
+	--surface: #0a0714;
+	--surface-alt: #100b1f;
+	--card: #161029;
+	--card-hi: #1d1638;
+	--ink: #f5f2fc;
+	--ink-soft: #cdc6e0;
+	--muted: #a79fc2;
+	--line: #2b2347;
+	--line-strong: #3b3160;
+	--grid-line: rgba(183, 148, 255, 0.07);
+	--accent-azure: #62b8ff;
+	--accent-cf: #f7a35c;
+	--success: #4ade80;
+	--danger: #ff8a80;
+	--radius: 20px;
+	--radius-sm: 14px;
+	--shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+	--shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(140, 82, 255, 0.25);
 	--max: 1140px;
 	--font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -39,7 +53,7 @@ body {
 	font-size: 17px;
 	line-height: 1.6;
 	color: var(--ink);
-	background: var(--surface);
+	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -90,13 +104,47 @@ p {
 }
 
 .section {
-	padding: 5rem 0;
+	position: relative;
+	padding: 5.5rem 0;
 }
 
 .section-alt {
 	background: var(--surface-alt);
 	border-top: 1px solid var(--line);
 	border-bottom: 1px solid var(--line);
+}
+
+/* Thin grid lines behind a section, faded out at the edges. */
+.bg-grid {
+	position: relative;
+	isolation: isolate;
+}
+
+.bg-grid::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		linear-gradient(var(--grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+	background-size: 56px 56px;
+	background-position: center top;
+	-webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+	mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+}
+
+/* Soft violet glow; place inside a positioned parent. */
+.glow {
+	position: absolute;
+	z-index: -1;
+	width: 520px;
+	height: 520px;
+	border-radius: 50%;
+	background: radial-gradient(circle, var(--brand-glow), transparent 65%);
+	filter: blur(20px);
+	pointer-events: none;
 }
 
 .section-head {
@@ -111,13 +159,28 @@ p {
 }
 
 .eyebrow {
-	display: inline-block;
-	font-size: 0.8rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--brand-dark);
-	margin-bottom: 0.75rem;
+	margin-bottom: 1rem;
+	padding: 0.3rem 0.8rem;
+	border: 1px solid var(--line-strong);
+	border-radius: 999px;
+	background: rgba(140, 82, 255, 0.08);
+}
+
+.eyebrow::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--brand);
+	box-shadow: 0 0 10px var(--brand);
 }
 
 .lead {
@@ -148,27 +211,29 @@ p {
 }
 
 .btn-primary {
-	background: var(--brand);
+	background: var(--brand-strong);
 	color: #fff;
-	box-shadow: 0 6px 18px rgba(140, 82, 255, 0.35);
+	box-shadow: 0 8px 28px rgba(140, 82, 255, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
 }
 
 .btn-primary:hover {
-	background: var(--brand-dark);
+	background: var(--brand-hover);
 }
 
 .btn-ghost {
-	background: #fff;
+	background: rgba(255, 255, 255, 0.03);
 	color: var(--ink);
-	border-color: var(--line);
+	border-color: var(--line-strong);
 }
 
 .btn-ghost:hover {
 	border-color: var(--brand);
+	background: rgba(140, 82, 255, 0.1);
 }
 
+/* WhatsApp green, deep enough for white text (5.1:1). */
 .btn-whatsapp {
-	background: #1fa855;
+	background: #15803d;
 	color: #fff;
 }
 
@@ -192,11 +257,60 @@ p {
 }
 
 .card {
-	background: var(--surface);
+	position: relative;
+	background: linear-gradient(180deg, var(--card-hi), var(--card));
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
-	padding: 1.5rem;
+	padding: 1.6rem;
 	box-shadow: var(--shadow);
+}
+
+/* Icon tile that leads a card or feature block. */
+.icon-badge {
+	display: inline-grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	color: var(--brand-dark);
+	background: linear-gradient(180deg, rgba(140, 82, 255, 0.28), rgba(140, 82, 255, 0.1));
+	border: 1px solid rgba(183, 148, 255, 0.35);
+	box-shadow: 0 0 24px rgba(140, 82, 255, 0.25);
+	margin-bottom: 1rem;
+}
+
+/* Glowing line along a card's top edge. Set --tone to change its colour. */
+.accent-top::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 1.5rem;
+	right: 1.5rem;
+	height: 2px;
+	border-radius: 2px;
+	background: linear-gradient(90deg, transparent, var(--tone, var(--brand)), transparent);
+	box-shadow: 0 0 12px var(--tone, var(--brand));
+}
+
+.tone-az {
+	--tone: var(--accent-azure);
+}
+
+.tone-cf {
+	--tone: var(--accent-cf);
+}
+
+.tone-az .icon-badge,
+.tone-cf .icon-badge {
+	color: var(--tone);
+	background: rgba(255, 255, 255, 0.04);
+	border-color: var(--line-strong);
+	box-shadow: none;
+}
+
+.icon-badge svg {
+	width: 22px;
+	height: 22px;
 }
 
 .card h3 {
@@ -226,7 +340,7 @@ p {
 	height: 0.9rem;
 	border-radius: 50%;
 	background: var(--brand-soft)
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%236a2fe0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23b794ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / 80% no-repeat;
 }
 
@@ -265,7 +379,7 @@ p {
 	left: -999px;
 	top: 0.5rem;
 	z-index: 100;
-	background: var(--ink);
+	background: var(--brand-strong);
 	color: #fff;
 	padding: 0.5rem 1rem;
 	border-radius: 8px;
@@ -276,13 +390,18 @@ p {
 }
 
 :focus-visible {
-	outline: 3px solid rgba(140, 82, 255, 0.5);
+	outline: 3px solid var(--brand-dark);
 	outline-offset: 2px;
+}
+
+::selection {
+	background: rgba(140, 82, 255, 0.45);
+	color: #fff;
 }
 
 @media (max-width: 720px) {
 	.section {
-		padding: 3.5rem 0;
+		padding: 3.75rem 0;
 	}
 	body {
 		font-size: 16px;
