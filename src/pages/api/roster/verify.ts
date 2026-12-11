@@ -8,8 +8,42 @@ import { checkAccess, readAccessParams, sessionCookieValue } from "../../../lib/
 
 export const prerender = false;
 
+type Lang = "en" | "id";
+
+// The link itself carries no language, so the invalid page shows both.
 const invalid = () =>
-	page("Link not valid", "<h1>This link is not valid</h1><p>It may have expired or already been used. Please request access again.</p>", 400);
+	page(
+		"Link not valid",
+		`<h1>This link is not valid</h1><p>It may have expired or already been used. Please request access again.</p>
+		<h2 lang="id">Tautan tidak valid</h2><p lang="id">Tautan mungkin sudah kedaluwarsa atau sudah dipakai. Silakan ajukan akses lagi.</p>`,
+		400,
+	);
+
+const COPY = {
+	en: {
+		title: "Unlock client roster",
+		heading: "Unlock the Powerlab client roster",
+		text: "This unlocks the roster in this browser for 30 days. The link works once.",
+		button: "Unlock roster",
+		home: "/",
+	},
+	id: {
+		title: "Buka daftar klien",
+		heading: "Buka daftar klien Powerlab",
+		text: "Tautan ini membuka daftar klien di browser ini selama 30 hari. Tautan hanya bisa dipakai sekali.",
+		button: "Buka daftar klien",
+		home: "/id/",
+	},
+} as const;
+
+async function requestLang(db: D1Database, id: string): Promise<Lang> {
+	try {
+		const row = await db.prepare("SELECT lang FROM roster_access_requests WHERE id = ?1").bind(id).first<{ lang: string }>();
+		return row?.lang === "id" ? "id" : "en";
+	} catch {
+		return "en";
+	}
+}
 
 export const GET: APIRoute = async ({ request, locals }) => {
 	const env = rosterEnv(locals);
@@ -20,10 +54,15 @@ export const GET: APIRoute = async ({ request, locals }) => {
 	const hidden = Object.entries({ id: params.id, exp: String(params.exp), n: params.nonce, s: params.sig })
 		.map(([k, v]) => `<input type="hidden" name="${k}" value="${escapeHtml(v)}">`)
 		.join("");
+	const lang = await requestLang(env.ROSTER_DB, params.id);
+	const t = COPY[lang];
 	return page(
-		"Unlock client roster",
-		`<h1>Unlock the Powerlab client roster</h1><p>This unlocks the roster in this browser for 30 days. The link works once.</p>
-		<form method="post" action="/api/roster/verify">${hidden}<button class="ok" type="submit">Unlock roster</button></form>`,
+		t.title,
+		`<h1>${t.heading}</h1><p>${t.text}</p>
+		<form method="post" action="/api/roster/verify">${hidden}<button class="ok" type="submit">${t.button}</button></form>`,
+		200,
+		{},
+		lang,
 	);
 };
 
@@ -43,11 +82,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		.run();
 	if (!result.meta.changes) return invalid();
 
+	const lang = await requestLang(env.ROSTER_DB, params.id);
 	const cookie = await sessionCookieValue(env.ROSTER_SIGNING_SECRET, params.id);
 	return new Response(null, {
 		status: 303,
 		headers: {
-			Location: `${origin}/#client-roster`,
+			Location: `${origin}${COPY[lang].home}#client-roster`,
 			"Set-Cookie": `${SESSION_COOKIE}=${cookie.value}; Max-Age=${cookie.maxAge}; Path=/api/roster; HttpOnly; Secure; SameSite=Lax`,
 			"Cache-Control": "no-store",
 			"Referrer-Policy": "no-referrer",

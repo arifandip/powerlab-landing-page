@@ -14,6 +14,7 @@ interface Row {
 	email: string;
 	phone: string;
 	company: string | null;
+	lang: string;
 	status: string;
 	decision_nonce: string | null;
 }
@@ -27,7 +28,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
 	if (!params || !(await checkDecision(env.ROSTER_SIGNING_SECRET, params))) return invalid();
 
 	const row = await env.ROSTER_DB.prepare(
-		"SELECT full_name, email, phone, company, status, decision_nonce FROM roster_access_requests WHERE id = ?1",
+		"SELECT full_name, email, phone, company, lang, status, decision_nonce FROM roster_access_requests WHERE id = ?1",
 	)
 		.bind(params.id)
 		.first<Row>();
@@ -46,7 +47,8 @@ export const GET: APIRoute = async ({ request, locals }) => {
 		approve ? "Approve access" : "Reject access",
 		`<h1>${approve ? "Approve" : "Reject"} client roster access?</h1>
 		<dl><dt>Name</dt><dd>${escapeHtml(row.full_name)}</dd><dt>Email</dt><dd>${escapeHtml(row.email)}</dd>
-		<dt>Phone</dt><dd>${escapeHtml(row.phone)}</dd><dt>Company</dt><dd>${escapeHtml(row.company ?? "-")}</dd></dl>
+		<dt>Phone</dt><dd>${escapeHtml(row.phone)}</dd><dt>Company</dt><dd>${escapeHtml(row.company ?? "-")}</dd>
+		<dt>Language</dt><dd>${row.lang === "id" ? "Bahasa Indonesia" : "English"}</dd></dl>
 		<form method="post" action="/api/roster/decide">${hidden}
 		<button class="${approve ? "ok" : "no"}" type="submit">${approve ? "Approve access" : "Reject request"}</button></form>
 		<p class="muted">Nothing changes until you press the button.</p>`,
@@ -76,13 +78,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 	if (!approve) return page("Rejected", "<h1>Request rejected</h1><p>The requester will not get access.</p>");
 
-	const row = await env.ROSTER_DB.prepare("SELECT full_name, email FROM roster_access_requests WHERE id = ?1")
+	const row = await env.ROSTER_DB.prepare("SELECT full_name, email, lang FROM roster_access_requests WHERE id = ?1")
 		.bind(params.id)
-		.first<{ full_name: string; email: string }>();
+		.first<{ full_name: string; email: string; lang: string }>();
 	if (!row || !magicNonce) return invalid();
 
 	const link = await accessLink(origin, env.ROSTER_SIGNING_SECRET, params.id, magicNonce);
-	const emailed = canEmailRequester(env) ? await sendAccessLink(env, row.email, row.full_name, link) : false;
+	const emailed = canEmailRequester(env) ? await sendAccessLink(env, row.email, row.full_name, link, row.lang === "id" ? "id" : "en") : false;
 
 	if (emailed) {
 		return page("Approved", `<h1>Approved</h1><p>An access link was emailed to ${escapeHtml(row.email)}.</p>`);

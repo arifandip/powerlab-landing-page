@@ -2,19 +2,30 @@
 // Gated client roster. The page ships only blurred placeholder shapes: no client names, logos,
 // logo URLs or alt text. The real roster comes from GET /api/roster after the owner approves a request.
 import { CONTACT_EMAIL } from '../consts';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
 
 const SLOTS = 7;
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
-const LOCK_TEXT =
-	'Enterprise client roster & case studies are gated under NDA/compliance policy. Verify your identity to request access.';
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].roster;
+const messages = {
+	errName: t.errName,
+	errEmail: t.errEmail,
+	errPhone: t.errPhone,
+	thanks: t.thanks,
+	invalid: t.invalid,
+	rateLimited: t.rateLimited,
+	unavailable: t.unavailable.replace('{contact}', CONTACT_EMAIL),
+};
 ---
 
 <section class="section roster-section" id="client-roster" aria-labelledby="client-roster-title">
 	<div class="container">
-		<div class="roster-card" data-roster data-contact={CONTACT_EMAIL}>
+		<div class="roster-card" data-roster data-lang={lang} data-messages={JSON.stringify(messages)}>
 			<div class="roster-head">
-				<p class="eyebrow">Track record</p>
-				<h2 id="client-roster-title">Enterprise &amp; Confidential Client Track Record</h2>
+				<p class="eyebrow">{t.eyebrow}</p>
+				<h2 id="client-roster-title">{t.title}</h2>
 			</div>
 
 			<div class="roster-body">
@@ -40,8 +51,8 @@ const LOCK_TEXT =
 							stroke-linecap="round"
 							stroke-linejoin="round"></path>
 					</svg>
-					<p>{LOCK_TEXT}</p>
-					<button type="button" class="btn btn-primary" data-roster-open>Request Access to Client Roster</button>
+					<p>{t.lock}</p>
+					<button type="button" class="btn btn-primary" data-roster-open>{t.open}</button>
 					<p class="lock-status" data-roster-status role="status" aria-live="polite"></p>
 				</div>
 			</div>
@@ -50,15 +61,13 @@ const LOCK_TEXT =
 
 	<dialog class="roster-dialog" data-roster-dialog aria-labelledby="roster-dialog-title">
 		<form data-roster-form novalidate>
-			<h3 id="roster-dialog-title">Request access to the client roster</h3>
-			<p class="dialog-lead">
-				Each request is reviewed by hand. If it is approved, a single-use access link goes to your work email.
-			</p>
+			<h3 id="roster-dialog-title">{t.dialogTitle}</h3>
+			<p class="dialog-lead">{t.dialogLead}</p>
 
-			<label>Full name <input name="fullName" autocomplete="name" required maxlength="120" /></label>
-			<label>Work email <input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
-			<label>Phone number / WhatsApp <input name="phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
-			<label>Company name <span class="optional">(optional)</span><input name="company" autocomplete="organization" maxlength="160" /></label>
+			<label>{t.fullName} <input name="fullName" autocomplete="name" required maxlength="120" /></label>
+			<label>{t.email} <input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+			<label>{t.phone} <input name="phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
+			<label>{t.company} <span class="optional">{t.optional}</span><input name="company" autocomplete="organization" maxlength="160" /></label>
 
 			<div class="hp" aria-hidden="true">
 				<label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -67,8 +76,8 @@ const LOCK_TEXT =
 
 			<p class="form-error" data-roster-error role="alert"></p>
 			<div class="dialog-actions">
-				<button type="button" class="btn btn-ghost" data-roster-close>Cancel</button>
-				<button type="submit" class="btn btn-primary">Send request</button>
+				<button type="button" class="btn btn-ghost" data-roster-close>{t.cancel}</button>
+				<button type="submit" class="btn btn-primary">{t.send}</button>
 			</div>
 		</form>
 	</dialog>
@@ -86,7 +95,8 @@ const LOCK_TEXT =
 	const dialog = document.querySelector<HTMLDialogElement>('[data-roster-dialog]');
 	const form = document.querySelector<HTMLFormElement>('[data-roster-form]');
 	const errorBox = document.querySelector<HTMLElement>('[data-roster-error]');
-	const contact = root?.dataset.contact ?? '';
+	const lang = root?.dataset.lang === 'id' ? 'id' : 'en';
+	const msg = JSON.parse(root?.dataset.messages ?? '{}') as Record<string, string>;
 	let openedAt = 0;
 
 	function render(clients: Client[]) {
@@ -143,9 +153,9 @@ const LOCK_TEXT =
 		const data = new FormData(form);
 		const value = (k: string) => String(data.get(k) ?? '').trim();
 		const email = value('email');
-		if (value('fullName').length < 2) return void (errorBox.textContent = 'Please enter your full name.');
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return void (errorBox.textContent = 'Please enter a valid work email.');
-		if (value('phone').replace(/\D/g, '').length < 7) return void (errorBox.textContent = 'Please enter a phone or WhatsApp number.');
+		if (value('fullName').length < 2) return void (errorBox.textContent = msg.errName);
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return void (errorBox.textContent = msg.errEmail);
+		if (value('phone').replace(/\D/g, '').length < 7) return void (errorBox.textContent = msg.errPhone);
 
 		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 		if (submit) submit.disabled = true;
@@ -162,22 +172,18 @@ const LOCK_TEXT =
 					website: value('website'),
 					turnstile: value('cf-turnstile-response'),
 					t: openedAt,
+					lang,
 				}),
 			});
 			if (res.status === 202) {
 				form.reset();
 				dialog?.close();
-				if (status) status.textContent = 'Thank you. Your request is in for review. If it is approved, an access link will reach your work email.';
+				if (status) status.textContent = msg.thanks;
 				return;
 			}
-			errorBox.textContent =
-				res.status === 422
-					? 'Please check your name, email and phone number.'
-					: res.status === 429
-						? 'Too many requests right now. Please try again later.'
-						: `Requests can't be sent right now. Please email ${contact}.`;
+			errorBox.textContent = res.status === 422 ? msg.invalid : res.status === 429 ? msg.rateLimited : msg.unavailable;
 		} catch {
-			errorBox.textContent = `Requests can't be sent right now. Please email ${contact}.`;
+			errorBox.textContent = msg.unavailable;
 		} finally {
 			if (submit) submit.disabled = false;
 		}

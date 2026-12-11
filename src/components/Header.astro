@@ -1,21 +1,26 @@
 ---
-import { NAV_LINKS, PRIMARY_CTA, SITE_NAME } from '../consts';
+import { CONTACT_PATH } from '../consts';
+import { LANGS, LANG_META, basePath, langFromUrl, localizePath, switchPath } from '../i18n';
+import { UI } from '../i18n/ui';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const l = (p: string) => localizePath(p, lang);
+const path = basePath(Astro.url.pathname);
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
 
 <header class="site-header">
 	<div class="container bar">
-		<a href="/" class="brand" aria-label={`${SITE_NAME} home`}>
+		<a href={l('/')} class="brand" aria-label={t.nav.home}>
 			<!-- Logo: the live site's text wordmark, kept as is. To use a logo file instead, add it to public/ and swap it in here. -->
 			<span class="brand-name">powerlab.id</span>
 		</a>
 
-		<nav class="nav-desktop" aria-label="Main">
+		<nav class="nav-desktop" aria-label={t.nav.main}>
 			{
-				NAV_LINKS.map((link) => (
-					<a href={link.href} class:list={{ active: isActive(link.href) }} aria-current={isActive(link.href) ? 'page' : undefined}>
+				t.nav.links.map((link) => (
+					<a href={l(link.href)} class:list={{ active: isActive(link.href) }} aria-current={isActive(link.href) ? 'page' : undefined}>
 						{link.label}
 					</a>
 				))
@@ -23,16 +28,32 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 		</nav>
 
 		<div class="bar-actions">
-			<a href={PRIMARY_CTA.href} class="btn btn-primary btn-small">{PRIMARY_CTA.label}</a>
+			<nav class="lang-switch" aria-label={t.nav.language}>
+				{
+					LANGS.map((code) => (
+						<a
+							href={switchPath(Astro.url.pathname, code)}
+							hreflang={LANG_META[code].hreflang}
+							lang={code}
+							title={LANG_META[code].name}
+							class:list={{ current: code === lang }}
+							aria-current={code === lang ? 'true' : undefined}
+						>
+							{LANG_META[code].label}
+						</a>
+					))
+				}
+			</nav>
+			<a href={l(CONTACT_PATH)} class="btn btn-primary btn-small">{t.nav.cta}</a>
 			<details class="nav-mobile">
-				<summary aria-label="Open menu">
+				<summary aria-label={t.nav.openMenu}>
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"
 						><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg
 					>
 				</summary>
-				<nav aria-label="Mobile">
-					{NAV_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
-					<a href="/contact">Contact</a>
+				<nav aria-label={t.nav.mobile}>
+					{t.nav.links.map((link) => <a href={l(link.href)}>{link.label}</a>)}
+					<a href={l(CONTACT_PATH)}>{t.nav.contact}</a>
 				</nav>
 			</details>
 		</div>
@@ -83,6 +104,24 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+	}
+	.lang-switch {
+		display: flex;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 2px;
+	}
+	.lang-switch a {
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-decoration: none;
+		color: var(--ink-soft);
+		padding: 0.25rem 0.55rem;
+		border-radius: 999px;
+	}
+	.lang-switch a.current {
+		background: var(--brand);
+		color: #fff;
 	}
 	.btn-small {
 		padding: 0.55rem 1rem;

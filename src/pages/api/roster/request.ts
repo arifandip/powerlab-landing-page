@@ -59,6 +59,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const email = cleanText(raw.email, 254).toLowerCase();
 	const phone = cleanText(raw.phone, 30);
 	const company = cleanText(raw.company, 160);
+	const lang = raw.lang === "id" ? "id" : "en";
 	if (fullName.length < 2 || !isEmail(email) || !isPhone(phone)) {
 		return json({ ok: false, error: "invalid", fields: { fullName: fullName.length >= 2, email: isEmail(email), phone: isPhone(phone) } }, 422);
 	}
@@ -95,20 +96,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (blocked && !flagMode) {
 		await db
 			.prepare(
-				`INSERT INTO roster_access_requests (id, full_name, email, phone, company, status, ip_hash, decision_nonce, created_at)
-				 VALUES (?1, ?2, ?3, ?4, ?5, 'blocked', ?6, NULL, ?7)`,
+				`INSERT INTO roster_access_requests (id, full_name, email, phone, company, lang, status, ip_hash, decision_nonce, created_at)
+				 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'blocked', ?7, NULL, ?8)`,
 			)
-			.bind(id, fullName, email, phone, company || null, ipHash, now)
+			.bind(id, fullName, email, phone, company || null, lang, ipHash, now)
 			.run();
 		return json(ACCEPTED, 202);
 	}
 
 	await db
 		.prepare(
-			`INSERT INTO roster_access_requests (id, full_name, email, phone, company, status, ip_hash, decision_nonce, created_at)
-			 VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?7, ?8)`,
+			`INSERT INTO roster_access_requests (id, full_name, email, phone, company, lang, status, ip_hash, decision_nonce, created_at)
+			 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, ?8, ?9)`,
 		)
-		.bind(id, fullName, email, phone, company || null, ipHash, nonce, now)
+		.bind(id, fullName, email, phone, company || null, lang, ipHash, nonce, now)
 		.run();
 
 	if (notifierConfigured(env)) {
@@ -117,7 +118,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				decisionLink(origin, env.ROSTER_SIGNING_SECRET, id, "approve", nonce),
 				decisionLink(origin, env.ROSTER_SIGNING_SECRET, id, "reject", nonce),
 			]);
-			const sent = await notifyOwner(env, { fullName, email, phone, company, flagged: blocked, approveUrl, rejectUrl });
+			const sent = await notifyOwner(env, { fullName, email, phone, company, lang, flagged: blocked, approveUrl, rejectUrl });
 			if (!sent) console.error("roster: owner notification was not accepted by any channel");
 		} catch {
 			console.error("roster: owner notification failed");

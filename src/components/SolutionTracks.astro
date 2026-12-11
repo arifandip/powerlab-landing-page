@@ -1,49 +1,32 @@
 ---
-const tracks = [
-	{
-		href: '/solutions/power-platform',
-		label: 'Track 1',
-		title: 'Power Platform solutions',
-		pitch: 'For internal processes on Microsoft 365. Fast to build, governed, and owned by your team.',
-		points: ['Power Apps for forms, checklists and approvals', 'Power Automate and RPA for repetitive work', 'Power BI for decisions, not just reports', 'AI Builder to read documents automatically'],
-		cta: 'Explore Power Platform',
-		tone: 'pp',
-	},
-	{
-		href: '/solutions/full-stack-cloud',
-		label: 'Track 2',
-		title: 'Full-stack systems on Azure & Cloudflare',
-		pitch: 'For external users, high volumes and products. Custom code with low, predictable running costs.',
-		points: ['Customer, vendor and partner portals', 'SaaS platforms and MVPs', 'OCR and document automation pipelines', 'Edge-hosted apps and APIs'],
-		cta: 'Explore full-stack & cloud',
-		tone: 'fs',
-	},
-];
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].tracks;
+const l = (p: string) => localizePath(p, lang);
 ---
 
 <section class="section" id="solutions">
 	<div class="container">
 		<div class="section-head">
-			<p class="eyebrow">Two ways we solve it</p>
-			<h2>Low-code where it wins. Custom code where it pays off.</h2>
-			<p class="lead">
-				Most consultancies sell one tool. We start from your process, your users and your licence costs, then build on the
-				platform that fits.
-			</p>
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h2>{t.title}</h2>
+			<p class="lead">{t.lead}</p>
 		</div>
 		<div class="grid grid-2">
 			{
-				tracks.map((t) => (
-					<a href={t.href} class:list={['track', `track-${t.tone}`]}>
-						<span class="track-label">{t.label}</span>
-						<h3>{t.title}</h3>
-						<p class="track-pitch">{t.pitch}</p>
+				t.items.map((item) => (
+					<a href={l(item.href)} class:list={['track', `track-${item.tone}`]}>
+						<span class="track-label">{item.label}</span>
+						<h3>{item.title}</h3>
+						<p class="track-pitch">{item.pitch}</p>
 						<ul class="check-list">
-							{t.points.map((p) => (
+							{item.points.map((p) => (
 								<li>{p}</li>
 							))}
 						</ul>
-						<span class="track-cta">{t.cta} →</span>
+						<span class="track-cta">{item.cta} →</span>
 					</a>
 				))
 			}

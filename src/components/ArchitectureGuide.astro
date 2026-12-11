@@ -1,21 +1,24 @@
 ---
-import { PLATFORM_GUIDE } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	compact?: boolean;
 }
 const { compact = false } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].architecture;
+const { PLATFORM_GUIDE } = getContent(lang);
 const tones = ['pp', 'az', 'cf'];
 ---
 
 <section class:list={['section', { 'section-alt': !compact }]} id="architecture">
 	<div class="container">
 		<div class="section-head">
-			<p class="eyebrow">Architecture</p>
-			<h2>Power Platform, Azure or Cloudflare? We pick on cost and fit, not habit.</h2>
-			<p class="lead">
-				The wrong platform costs you twice: once in licences and again when you rebuild. Here is how we decide.
-			</p>
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h2>{t.title}</h2>
+			<p class="lead">{t.lead}</p>
 		</div>
 		<div class="grid grid-3">
 			{
@@ -23,22 +26,19 @@ const tones = ['pp', 'az', 'cf'];
 					<article class:list={['card', 'platform', `platform-${tones[i]}`]}>
 						<h3>{p.name}</h3>
 						<p class="best">{p.bestFor}</p>
-						<p class="label">Choose it when</p>
+						<p class="label">{t.choose}</p>
 						<ul class="check-list">
 							{p.signals.map((s) => (
 								<li>{s}</li>
 							))}
 						</ul>
-						<p class="label">Trade-off</p>
+						<p class="label">{t.tradeOff}</p>
 						<p class="trade">{p.tradeOff}</p>
 					</article>
 				))
 			}
 		</div>
-		<p class="note">
-			Many systems use more than one: a Power Apps front end for staff, an Azure or Cloudflare API for external users, and
-			Power BI on top. We design the boundaries so each part stays cheap to run and easy to own.
-		</p>
+		<p class="note">{t.note}</p>
 	</div>
 </section>
 

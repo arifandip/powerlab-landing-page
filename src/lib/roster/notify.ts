@@ -7,6 +7,7 @@ export interface RequestSummary {
 	email: string;
 	phone: string;
 	company: string;
+	lang: "en" | "id";
 	flagged: boolean;
 	approveUrl: string;
 	rejectUrl: string;
@@ -33,6 +34,7 @@ function ownerText(s: RequestSummary): string {
 		`Email: ${s.email}`,
 		`Phone/WhatsApp: ${s.phone}`,
 		`Company: ${s.company || "-"}`,
+		`Language: ${s.lang === "id" ? "Bahasa Indonesia" : "English"}`,
 		"",
 		"Each link opens a confirmation page. Links expire in 7 days and work once.",
 		`Approve: ${s.approveUrl}`,
@@ -79,6 +81,7 @@ function teamsPayload(s: RequestSummary) {
 				{ title: "Email", value: md(s.email) },
 				{ title: "Phone/WhatsApp", value: md(s.phone) },
 				{ title: "Company", value: md(s.company || "-") },
+				{ title: "Language", value: s.lang === "id" ? "Bahasa Indonesia" : "English" },
 			],
 		},
 		{
@@ -152,21 +155,42 @@ export async function notifyOwner(env: RosterEnv, summary: RequestSummary): Prom
 	return results.some((r) => r.status === "fulfilled" && r.value);
 }
 
-/** Sends the approved requester their single-use access link. */
-export async function sendAccessLink(env: RosterEnv, to: string, name: string, link: string): Promise<boolean> {
-	const text = [
-		`Hi ${name},`,
-		"",
-		"Your request to view the Powerlab client roster has been approved.",
-		"Open this link to unlock it in your browser. The link works once and expires in 7 days.",
-		"",
-		link,
-		"",
-		"Please keep the roster confidential.",
-		"Powerlab",
-	].join("\n");
+const ACCESS_EMAIL = {
+	en: {
+		subject: "Your Powerlab client roster access",
+		lines: (name: string, link: string) => [
+			`Hi ${name},`,
+			"",
+			"Your request to view the Powerlab client roster has been approved.",
+			"Open this link to unlock it in your browser. The link works once and expires in 7 days.",
+			"",
+			link,
+			"",
+			"Please keep the roster confidential.",
+			"Powerlab",
+		],
+	},
+	id: {
+		subject: "Akses daftar klien Powerlab Anda",
+		lines: (name: string, link: string) => [
+			`Halo ${name},`,
+			"",
+			"Permintaan Anda untuk melihat daftar klien Powerlab telah disetujui.",
+			"Buka tautan ini untuk membuka daftar klien di browser Anda. Tautan hanya bisa dipakai sekali dan berlaku 7 hari.",
+			"",
+			link,
+			"",
+			"Mohon jaga kerahasiaan daftar ini.",
+			"Powerlab",
+		],
+	},
+};
+
+/** Sends the approved requester their single-use access link, in the language they requested in. */
+export async function sendAccessLink(env: RosterEnv, to: string, name: string, link: string, lang: "en" | "id" = "en"): Promise<boolean> {
+	const copy = ACCESS_EMAIL[lang];
 	try {
-		return await sendEmail(env, to, "Your Powerlab client roster access", text);
+		return await sendEmail(env, to, copy.subject, copy.lines(name, link).join("\n"));
 	} catch {
 		return false;
 	}

@@ -1,10 +1,13 @@
 ---
 import type { CaseStudy } from '../data/site';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	study: CaseStudy;
 }
 const { study } = Astro.props;
+const t = UI[langFromUrl(Astro.url)].cases;
 ---
 
 <article class="card case" id={study.slug}>
@@ -12,9 +15,9 @@ const { study } = Astro.props;
 	<h3>{study.title}</h3>
 	<p class="summary">{study.summary}</p>
 	<div class="meta">
-		<span class="duration">Built in {study.duration}</span>
-		<ul class="tag-list" aria-label="Tools used">
-			{study.tools.map((t) => <li class="tag">{t}</li>)}
+		<span class="duration">{t.builtIn(study.duration)}</span>
+		<ul class="tag-list" aria-label={t.tools}>
+			{study.tools.map((tool) => <li class="tag">{tool}</li>)}
 		</ul>
 	</div>
 </article>

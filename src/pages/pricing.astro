@@ -1,22 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import EngagementModels from '../components/EngagementModels.astro';
-import FAQ from '../components/FAQ.astro';
-import CTASection from '../components/CTASection.astro';
+import View from '../views/Pricing.astro';
 ---
 
-<BaseLayout
-	title="Engagement models | Powerlab"
-	description="Discovery sprint, fixed-scope build or managed support. Clear scope and outcomes before any work starts, for Power Platform and custom cloud builds."
->
-	<PageHero
-		eyebrow="Engagements"
-		title="Clear scope, clear outcome, before anyone writes a line."
-		lead="Pick the starting point that matches where you are. Every engagement covers both Power Platform and full-stack builds on Azure or Cloudflare."
-		showCta={false}
-	/>
-	<EngagementModels showHeader={false} />
-	<FAQ />
-	<CTASection title="Not sure which one fits?" text="Send a short brief and we'll recommend the smallest useful first step." />
-</BaseLayout>
+<View />

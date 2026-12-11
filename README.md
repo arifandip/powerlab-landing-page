@@ -17,9 +17,10 @@ Built with [Astro](https://astro.build) and the Cloudflare adapter. Pages are pr
 
 ## Where to edit content
 
-- `src/consts.ts`: site name, contact email, WhatsApp number, location, navigation.
-- `src/data/site.ts`: metrics, case studies, service offers, platform guide, process steps, engagement models and prices, FAQ.
-- `src/pages/`: page layout and page-specific copy.
+- `src/consts.ts`: site name, contact email, WhatsApp number.
+- `src/i18n/ui.ts`: all interface text (navigation, headings, buttons, forms, location), in English and Bahasa Indonesia.
+- `src/data/site.ts` (English) and `src/data/site.id.ts` (Bahasa Indonesia): metrics, case studies, service offers, platform guide, process steps, engagement models and prices, FAQ. Change both when you change one.
+- `src/views/`: page layouts, shared by both languages. `src/pages/` holds the English routes and `src/pages/id/` the Indonesian ones.
 - `src/components/`: shared sections (hero, solution tracks, architecture guide, case studies, engagements, FAQ, CTA, contact form).
 - `src/styles/global.css`: design tokens (brand violet `#8c52ff`) and base styles.
 - `public/`: Open Graph image, robots.txt.
@@ -38,6 +39,7 @@ The home page's gated client roster reads names and logos from the `ROSTER_DB` D
 | `/work`                       | Featured enterprise engagement and all case studies          |
 | `/pricing`                    | Engagement models and FAQ                                    |
 | `/contact`                    | Project brief form (opens a pre-filled email)                |
+| `/id/...`                     | The same pages in Bahasa Indonesia                           |
 | `/api/roster/*`               | Gated client roster (server routes, need D1 and secrets)     |
 
 See `CHANGELOG_REVAMP.md` for the December 2026 revamp and the placeholders still to review.

@@ -1,13 +1,19 @@
 ---
-import { PROCESS_STEPS } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].process;
+const { PROCESS_STEPS } = getContent(lang);
 ---
 
 <section class="section section-alt" id="approach">
 	<div class="container">
 		<div class="section-head">
-			<p class="eyebrow">How we work</p>
-			<h2>As-is, to-be, prototype, then build.</h2>
-			<p class="lead">No big-bang delivery. You see working software early and steer it every week.</p>
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h2>{t.title}</h2>
+			<p class="lead">{t.lead}</p>
 		</div>
 		<ol class="steps">
 			{

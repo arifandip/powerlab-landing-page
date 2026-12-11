@@ -1,9 +1,16 @@
 ---
-import { FAQS } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].faq;
+const { FAQS } = getContent(lang);
 
 const faqSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
+	inLanguage: lang,
 	mainEntity: FAQS.map((f) => ({
 		'@type': 'Question',
 		name: f.q,
@@ -15,8 +22,8 @@ const faqSchema = {
 <section class="section section-alt" id="faq">
 	<div class="container narrow">
 		<div class="section-head center">
-			<p class="eyebrow">FAQ</p>
-			<h2>Questions buyers ask first</h2>
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h2>{t.title}</h2>
 		</div>
 		<div class="faq">
 			{

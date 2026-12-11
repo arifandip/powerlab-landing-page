@@ -1,5 +1,7 @@
 ---
-import { PRIMARY_CTA } from '../consts';
+import { CONTACT_PATH } from '../consts';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	eyebrow: string;
@@ -8,6 +10,8 @@ interface Props {
 	showCta?: boolean;
 }
 const { eyebrow, title, lead, showCta = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
 ---
 
 <section class="page-hero">
@@ -18,11 +22,11 @@ const { eyebrow, title, lead, showCta = true } = Astro.props;
 		{
 			showCta && (
 				<div class="btn-row">
-					<a href={PRIMARY_CTA.href} class="btn btn-primary">
-						{PRIMARY_CTA.label} →
+					<a href={localizePath(CONTACT_PATH, lang)} class="btn btn-primary">
+						{t.nav.cta} →
 					</a>
-					<a href="/work" class="btn btn-ghost">
-						See the results
+					<a href={localizePath('/work', lang)} class="btn btn-ghost">
+						{t.hero.results}
 					</a>
 				</div>
 			)

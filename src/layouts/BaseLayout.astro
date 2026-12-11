@@ -2,7 +2,8 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	title?: string;
@@ -10,16 +11,18 @@ interface Props {
 	noindex?: boolean;
 }
 
-const { title = SITE_TITLE, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const { title = t.meta.title, description = t.meta.description, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<BaseHead title={title} description={description} noindex={noindex} />
 	</head>
 	<body>
-		<a class="skip-link" href="#main">Skip to content</a>
+		<a class="skip-link" href="#main">{t.nav.skip}</a>
 		<Header />
 		<main id="main">
 			<slot />

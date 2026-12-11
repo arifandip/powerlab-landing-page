@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS roster_access_requests (
 	email TEXT NOT NULL,
 	phone TEXT NOT NULL,
 	company TEXT,
+	-- language of the page the request came from: en | id (used for the requester's email and pages)
+	lang TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'id')),
 	-- pending | approved | rejected | blocked (blocked = matched the email-domain blocklist)
 	status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected', 'blocked')),
 	-- keyed hash of the requester IP, used only for rate limiting; the raw IP is never stored

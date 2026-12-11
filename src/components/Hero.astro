@@ -1,6 +1,13 @@
 ---
-import { PRIMARY_CTA } from '../consts';
-import { METRICS } from '../data/site';
+import { CONTACT_PATH } from '../consts';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const { METRICS } = getContent(lang);
+const l = (p: string) => localizePath(p, lang);
 ---
 
 <section class="hero">
@@ -8,17 +15,14 @@ import { METRICS } from '../data/site';
 		<div class="hero-copy">
 			<p class="eyebrow">Power Platform · Azure · Cloudflare</p>
 			<h1>
-				Enterprise automation that ships in weeks. <span class="hl">Custom software that scales without the licence bill.</span>
+				{t.hero.titleA} <span class="hl">{t.hero.titleB}</span>
 			</h1>
-			<p class="lead">
-				Powerlab replaces paper, spreadsheets and email approvals with Power Apps, Power Automate and Power BI. When a
-				process outgrows low-code, we build full-stack web apps, SaaS platforms and OCR pipelines on Azure and Cloudflare.
-			</p>
+			<p class="lead">{t.hero.lead}</p>
 			<div class="btn-row">
-				<a href={PRIMARY_CTA.href} class="btn btn-primary">{PRIMARY_CTA.label} →</a>
-				<a href="/work" class="btn btn-ghost">See the results</a>
+				<a href={l(CONTACT_PATH)} class="btn btn-primary">{t.nav.cta} →</a>
+				<a href={l('/work')} class="btn btn-ghost">{t.hero.results}</a>
 			</div>
-			<ul class="hero-proof" aria-label="Track record">
+			<ul class="hero-proof" aria-label={t.hero.proof}>
 				{
 					METRICS.map((m) => (
 						<li>
@@ -34,15 +38,15 @@ import { METRICS } from '../data/site';
 				<div class="flow-step">
 					<span class="dot dot-in"></span>
 					<div>
-						<p class="flow-title">Paper form, spreadsheet, email</p>
-						<p class="flow-sub">Retyped, chased, lost</p>
+						<p class="flow-title">{t.hero.inTitle}</p>
+						<p class="flow-sub">{t.hero.inSub}</p>
 					</div>
 				</div>
 				<div class="flow-line"></div>
 				<div class="flow-step flow-core">
 					<span class="dot dot-core"></span>
 					<div>
-						<p class="flow-title">Powerlab build</p>
+						<p class="flow-title">{t.hero.core}</p>
 						<div class="chips">
 							<span class="chip chip-pp">Power Platform</span>
 							<span class="chip chip-az">Azure</span>
@@ -54,8 +58,8 @@ import { METRICS } from '../data/site';
 				<div class="flow-step">
 					<span class="dot dot-out"></span>
 					<div>
-						<p class="flow-title">Validated, approved, reported</p>
-						<p class="flow-sub">Live dashboard and audit trail</p>
+						<p class="flow-title">{t.hero.outTitle}</p>
+						<p class="flow-sub">{t.hero.outSub}</p>
 					</div>
 				</div>
 			</div>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { CONTACT_EMAIL } from '../consts';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const ui = UI[langFromUrl(Astro.url)];
+const t = ui.pages.contact;
+---
+
+<BaseLayout title={t.title} description={t.description}>
+	<section class="section contact">
+		<div class="container contact-grid">
+			<div>
+				<p class="eyebrow">{t.eyebrow}</p>
+				<h1>{t.heading}</h1>
+				<p class="lead">{t.lead}</p>
+				<ul class="check-list">
+					{t.points.map((p) => <li>{p}</li>)}
+				</ul>
+				<p class="direct">
+					{t.preferEmail} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
+					<span>{ui.location}</span>
+				</p>
+			</div>
+			<ContactForm />
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.contact {
+		background: radial-gradient(800px 360px at 90% -20%, rgba(140, 82, 255, 0.14), transparent 60%), var(--surface);
+	}
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1fr 1.2fr;
+		gap: 3rem;
+		align-items: start;
+	}
+	h1 {
+		font-size: clamp(2rem, 4vw, 2.8rem);
+	}
+	.direct {
+		margin-top: 1.5rem;
+		color: var(--ink-soft);
+	}
+	.direct span {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	@media (max-width: 900px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

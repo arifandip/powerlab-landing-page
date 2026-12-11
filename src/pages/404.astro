@@ -1,18 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { UI } from '../i18n/ui';
+
+// One 404 page serves both languages, so it shows both.
+const en = UI.en.notFound;
+const id = UI.id.notFound;
 ---
 
-<BaseLayout title="Page not found | Powerlab" description="This page doesn't exist." noindex={true}>
+<BaseLayout title={en.title} description={en.description} noindex={true}>
 	<section class="section">
 		<div class="container">
 			<p class="eyebrow">404</p>
-			<h1>This page doesn't exist.</h1>
-			<p class="lead">The link may be old. Here is where most people head next.</p>
+			<h1>{en.heading}</h1>
+			<p class="lead">{en.lead}</p>
 			<div class="btn-row">
-				<a href="/" class="btn btn-primary">Home</a>
-				<a href="/work" class="btn btn-ghost">Case studies</a>
-				<a href="/contact" class="btn btn-ghost">Contact</a>
+				<a href="/" class="btn btn-primary">{en.home}</a>
+				<a href="/work" class="btn btn-ghost">{en.cases}</a>
+				<a href="/contact" class="btn btn-ghost">{en.contact}</a>
+			</div>
+			<div lang="id" class="alt-lang">
+				<h2>{id.heading}</h2>
+				<p class="lead">{id.lead}</p>
+				<div class="btn-row">
+					<a href="/id/" class="btn btn-primary">{id.home}</a>
+					<a href="/id/work" class="btn btn-ghost">{id.cases}</a>
+					<a href="/id/contact" class="btn btn-ghost">{id.contact}</a>
+				</div>
 			</div>
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.alt-lang {
+		margin-top: 3rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--line);
+	}
+</style>

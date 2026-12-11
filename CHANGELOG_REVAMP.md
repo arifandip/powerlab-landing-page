@@ -12,7 +12,8 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 
 - `npm run build`: passes, 7 pages prerendered, sitemap generated.
 - `npx tsc --noEmit`: passes.
-- `npx astro check`: 0 errors, 0 warnings, 0 hints (42 files).
+- `npx astro check`: 0 errors, 0 warnings, 0 hints (58 files, after the Bahasa Indonesia version).
+- `npm run build` now prerenders 13 pages: 6 in English, 6 under `/id/`, and the 404.
 - The roster's signing, single-use link and blocklist logic was exercised in a small offline script (signatures verify, tampered or wrong-secret links fail, `slb.com` and its subdomains are blocked). The endpoints themselves were not run against a database, since no D1 database exists yet.
 - The build prints two notices that were already there with the starter: the adapter enabling sessions with a `SESSION` KV binding, and sharp not running on Cloudflare. Neither breaks the build.
 - Not done: a visual check in a browser. No browser was available in the build environment. Run `npm run dev` and look at each page on desktop and mobile before merging.
@@ -34,9 +35,9 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 | # | Where | What to check |
 |---|---|---|
 | 1 | `src/consts.ts` → `WHATSAPP_NUMBER` | Empty, so all WhatsApp buttons are hidden. Add your number (e.g. `62812...`) to show them. |
-| 2 | `src/consts.ts` → `LOCATION` | Shows "Indonesia, remote-first". Change to Surabaya/Sidoarjo, Jakarta or whatever you want public. |
+| 2 | `src/i18n/ui.ts` → `location` (EN and ID) | Shows "Indonesia, remote-first" / "Indonesia, melayani secara remote". Change to Surabaya/Sidoarjo, Jakarta or whatever you want public. |
 | 3 | `src/consts.ts` → `CONTACT_EMAIL` | Uses cs@powerlab.id from the live site. |
-| 4 | `src/data/site.ts` → `ENGAGEMENTS[].price` | All `null`, so cards show "Quoted per scope". Set e.g. "From IDR 15 million" if you want to publish prices. |
+| 4 | `src/data/site.ts` and `src/data/site.id.ts` → `ENGAGEMENTS[].price` | All `null`, so cards show "Quoted per scope" / "Harga sesuai scope". Set e.g. "From IDR 15 million" if you want to publish prices. |
 | 5 | `src/data/site.ts` → `ENGAGEMENTS[].includes` | Drafted deliverables for each model, including "Fixed quote for the build", "Licence and platform updates handled for you", "Priority access for new requests". Confirm these match what you actually offer. |
 | 6 | `src/pages/solutions/full-stack-cloud.astro` | "Full-stack case studies are on the way" section. Replace with real case studies when you can publish them (marked `REVIEW` in the file). |
 | 7 | `src/data/site.ts` → `FULL_STACK_OFFERS`, and the Azure/Cloudflare stack cards on the full-stack page | Service descriptions and named technologies. Remove anything you don't want to sell yet. |
@@ -84,6 +85,38 @@ A card near the bottom of the home page, "Enterprise & Confidential Client Track
 
 **Files:** `src/components/ClientRosterCard.astro`, `src/pages/api/roster/` (`index.ts`, `request.ts`, `decide.ts`, `verify.ts`), `src/lib/roster/` (`env.ts`, `crypto.ts`, `http.ts`, `validate.ts`, `tokens.ts`, `notify.ts` with the Teams, Telegram and Resend notifiers), `roster/schema.sql`, `roster/seed.example.sql`, `.gitignore` (ignores `roster/*.local.*` and `private-assets/`), `src/env.d.ts` (type for the optional Turnstile key).
 
+## Bahasa Indonesia version
+
+English stays at `/`. Bahasa Indonesia lives under `/id/` (`/id/`, `/id/work`, `/id/pricing`, `/id/contact`, `/id/solutions/power-platform`, `/id/solutions/full-stack-cloud`).
+
+**How it works**
+- An EN / ID switcher in the header (desktop and mobile menu) keeps the visitor on the same page in the other language.
+- Every page sets `<html lang="en">` or `<html lang="id">`, and has `hreflang` links for `en`, `id` and `x-default` (English). `og:locale` is `en_US` or `id_ID`. The sitemap lists both languages for each page.
+- Product names stay in English in both languages: Power Apps, Power Automate, Power BI, SharePoint, Dataverse, Azure, Cloudflare.
+- The featured engagement on `/id/work` is anonymous in Indonesian too: "Klien enterprise, Indonesia (nama dirahasiakan sesuai NDA)".
+- The roster card, the request form and its messages are in Indonesian on `/id/`. The request remembers the language it came from, so the approval email and the unlock page reach the requester in their language, and the unlock link brings them back to `/id/#client-roster`.
+- The pages and the Teams, Telegram or email notice that go to **you** (Approve or Reject) stay in English, with a new "Language" line so you can see which site the request came from. Visitors never see those.
+- The "link not valid" page shows both languages, because an expired link no longer says which one the requester used.
+- The 404 page shows both languages.
+
+**Indonesian copy to review.** I wrote it in a plain business tone. Please read it once before going live, above all the parts below.
+
+| # | Where | What to check |
+|---|---|---|
+| ID-1 | `src/i18n/ui.ts`, the `id` block | All interface text: navigation, hero, section titles, buttons, form labels, footer, roster card, 404 and page titles. |
+| ID-2 | `src/data/site.id.ts` | Case studies, services, process steps, engagement models, FAQ and the featured engagement. Results, durations and tools match the English file exactly. |
+| ID-3 | Navigation labels | "Portofolio" for Work and "Model kerja sama" for Pricing. "Full-stack & cloud" stays in English. |
+| ID-4 | Number format | Indonesian style, for example US$86.370 and 5.035. Change back to US$86,370 if you prefer. |
+| ID-5 | Terms kept in English | "Discovery sprint", "scope", "discovery", "low-code", "full-stack", "as-is / to-be", since Indonesian buyers in this space use them as is. Swap them if you want fuller Indonesian. |
+| ID-6 | Roster card | Lock text: "Daftar klien enterprise & studi kasus dibatasi sesuai kebijakan NDA/kepatuhan. Verifikasi identitas Anda untuk mengajukan akses." Button: "Ajukan Akses ke Daftar Klien". |
+| ID-7 | Approval email to the requester (`src/lib/roster/notify.ts`, `ACCESS_EMAIL.id`) | Subject "Akses daftar klien Powerlab Anda" and its short body. |
+| ID-8 | Unlock page (`src/pages/api/roster/verify.ts`, `COPY.id`) | "Buka daftar klien Powerlab", with the 30-day and single-use note. |
+| ID-9 | Location line | "Indonesia, melayani secara remote" (placeholder 2). |
+
+**Database change:** `roster/schema.sql` has a new `lang` column (`en` or `id`, default `en`). If you already created the `roster_access_requests` table, run once: `ALTER TABLE roster_access_requests ADD COLUMN lang TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'id'));`. If you have not created it yet, nothing to do.
+
+**Files:** `src/i18n/index.ts` (language helpers), `src/i18n/ui.ts` (interface text, EN and ID), `src/data/site.id.ts` (Indonesian content), `src/data/content.ts` (picks the content for a language), `src/views/` (one view per page, shared by both languages), `src/pages/id/` (Indonesian routes), the English routes in `src/pages/` (now thin wrappers), every component in `src/components/`, `src/layouts/BaseLayout.astro`, `src/consts.ts` (location and navigation moved to `src/i18n/ui.ts`), `src/data/site.ts` (types only), the roster files `request.ts`, `decide.ts`, `verify.ts`, `http.ts`, `notify.ts`, `roster/schema.sql`, and `astro.config.mjs` (sitemap languages).
+
 ## Files
 
 **Added**
@@ -114,4 +147,4 @@ A card near the bottom of the home page, "Enterprise & Confidential Client Track
 1. Fill placeholders 1, 2 and 4 to 8 above, and do the roster TODO list if you want the gated card live.
 2. Run `npm run dev` and review every page on desktop and mobile.
 3. Decide how to deploy: point the powerlab.id domain at a Worker built from this repo, or replace the files in `cool-art-166a`. Either way, keep the current live site until the new one is checked on a preview URL.
-4. Optional next steps: a server-side form endpoint (for example a Cloudflare Worker that stores briefs in D1 and emails you) instead of mailto, analytics on the "Start a project" clicks, and a Bahasa Indonesia version.
+4. Optional next steps: a server-side form endpoint (for example a Cloudflare Worker that stores briefs in D1 and emails you) instead of mailto, and analytics on the "Start a project" clicks.

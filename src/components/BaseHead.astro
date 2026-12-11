@@ -2,7 +2,9 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
-import { CONTACT_EMAIL, LOCATION, SITE_NAME, SITE_URL } from '../consts';
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../consts';
+import { LANGS, LANG_META, langFromUrl, switchPath } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	title: string;
@@ -13,20 +15,25 @@ interface Props {
 
 const { title, description, image = '/og-image.png', noindex = false } = Astro.props;
 
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
 const site = Astro.site ?? new URL(SITE_URL);
 const canonicalURL = new URL(Astro.url.pathname, site);
 const imageURL = new URL(image, site);
+const alternates = LANGS.map((l) => ({ hreflang: LANG_META[l].hreflang, href: new URL(switchPath(Astro.url.pathname, l), site) }));
+const defaultURL = new URL(switchPath(Astro.url.pathname, 'en'), site);
 
 const organization = {
 	'@context': 'https://schema.org',
 	'@type': 'ProfessionalService',
 	name: SITE_NAME,
-	url: site.toString(),
+	url: new URL(switchPath('/', lang), site).toString(),
 	email: CONTACT_EMAIL,
 	description,
+	inLanguage: lang,
 	areaServed: 'Indonesia',
 	address: { '@type': 'PostalAddress', addressCountry: 'ID' },
-	slogan: 'Power Platform reliability. Full-stack cloud speed.',
+	slogan: t.meta.slogan,
 	knowsAbout: [
 		'Microsoft Power Platform',
 		'Power Apps',
@@ -37,7 +44,7 @@ const organization = {
 		'Cloudflare Workers',
 		'Document OCR automation',
 	],
-	location: LOCATION,
+	location: t.location,
 };
 ---
 
@@ -48,8 +55,10 @@ const organization = {
 <link rel="sitemap" href="/sitemap-index.xml" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Canonical URL -->
+<!-- Canonical URL and language versions -->
 <link rel="canonical" href={canonicalURL} />
+{!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{!noindex && <link rel="alternate" hreflang="x-default" href={defaultURL} />}
 {noindex && <meta name="robots" content="noindex" />}
 
 <!-- Primary Meta Tags -->
@@ -64,7 +73,8 @@ const organization = {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageURL} />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={LANG_META[lang].ogLocale} />
+{LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={LANG_META[l].ogLocale} />)}
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />

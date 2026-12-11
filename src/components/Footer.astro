@@ -1,35 +1,37 @@
 ---
-import { CONTACT_EMAIL, LOCATION, NAV_LINKS, SITE_NAME, whatsappUrl } from '../consts';
+import { CONTACT_EMAIL, CONTACT_PATH, SITE_NAME, whatsappUrl } from '../consts';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
 
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const l = (p: string) => localizePath(p, lang);
 const year = new Date().getFullYear();
-const wa = whatsappUrl();
+const wa = whatsappUrl(t.whatsappMessage);
 ---
 
 <footer class="site-footer">
 	<div class="container footer-grid">
 		<div>
 			<p class="footer-brand">powerlab.id</p>
-			<p class="footer-text">
-				Power Platform systems and custom full-stack builds on Azure and Cloudflare for operations, logistics, oil and gas,
-				manufacturing and finance teams.
-			</p>
-			<p class="footer-text">{LOCATION}</p>
+			<p class="footer-text">{t.footer.blurb}</p>
+			<p class="footer-text">{t.location}</p>
 		</div>
 		<nav aria-label="Footer">
-			<p class="footer-head">Explore</p>
+			<p class="footer-head">{t.footer.explore}</p>
 			<ul>
 				{
-					NAV_LINKS.map((link) => (
+					t.nav.links.map((link) => (
 						<li>
-							<a href={link.href}>{link.label}</a>
+							<a href={l(link.href)}>{link.label}</a>
 						</li>
 					))
 				}
-				<li><a href="/contact">Contact</a></li>
+				<li><a href={l(CONTACT_PATH)}>{t.nav.contact}</a></li>
 			</ul>
 		</nav>
 		<div>
-			<p class="footer-head">Talk to us</p>
+			<p class="footer-head">{t.footer.talk}</p>
 			<ul>
 				<li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
 				{
@@ -41,13 +43,13 @@ const wa = whatsappUrl();
 						</li>
 					)
 				}
-				<li><a href="/contact">Send a project brief</a></li>
+				<li><a href={l(CONTACT_PATH)}>{t.footer.brief}</a></li>
 			</ul>
 		</div>
 	</div>
 	<div class="container footer-bottom">
-		<p>&copy; {year} {SITE_NAME}. All rights reserved.</p>
-		<p>Power Apps, Power Automate, Power BI, Dataverse, SharePoint and Azure are Microsoft products. Cloudflare is a trademark of Cloudflare, Inc.</p>
+		<p>&copy; {year} {SITE_NAME}. {t.footer.rights}</p>
+		<p>{t.footer.trademarks}</p>
 	</div>
 </footer>
 

@@ -1,87 +1,79 @@
 ---
 import { CONTACT_EMAIL, whatsappUrl } from '../consts';
-import { ENGAGEMENTS } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
 
-const wa = whatsappUrl();
-const needs = [
-	'Power Platform app or automation',
-	'Power BI reporting',
-	'Custom web app or portal',
-	'SaaS platform or MVP',
-	'OCR / document automation pipeline',
-	'Not sure yet',
-];
-const timelines = ['As soon as possible', 'Within 1 to 3 months', 'Later this year', 'Just exploring'];
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].contactForm;
+const { ENGAGEMENTS } = getContent(lang);
+const wa = whatsappUrl(UI[lang].whatsappMessage);
+const mail = t.mail;
 ---
 
 <form id="brief-form" class="card form" novalidate>
 	<div class="row">
 		<label>
-			<span>Your name</span>
+			<span>{t.name}</span>
 			<input name="name" type="text" autocomplete="name" required />
 		</label>
 		<label>
-			<span>Company</span>
+			<span>{t.company}</span>
 			<input name="company" type="text" autocomplete="organization" />
 		</label>
 	</div>
 	<div class="row">
 		<label>
-			<span>Work email</span>
+			<span>{t.email}</span>
 			<input name="email" type="email" autocomplete="email" required />
 		</label>
 		<label>
-			<span>Role</span>
-			<input name="role" type="text" autocomplete="organization-title" placeholder="e.g. Operations Manager" />
+			<span>{t.role}</span>
+			<input name="role" type="text" autocomplete="organization-title" placeholder={t.rolePlaceholder} />
 		</label>
 	</div>
 	<div class="row">
 		<label>
-			<span>What do you need?</span>
+			<span>{t.need}</span>
 			<select name="need">
-				{needs.map((n) => <option>{n}</option>)}
+				{t.needs.map((n) => <option>{n}</option>)}
 			</select>
 		</label>
 		<label>
-			<span>Engagement</span>
+			<span>{t.type}</span>
 			<select name="type" id="brief-type">
-				<option>Not sure yet</option>
+				<option>{t.notSure}</option>
 				{ENGAGEMENTS.map((e) => <option>{e.name}</option>)}
 			</select>
 		</label>
 	</div>
 	<label>
-		<span>Timeline</span>
+		<span>{t.timeline}</span>
 		<select name="timeline">
-			{timelines.map((t) => <option>{t}</option>)}
+			{t.timelines.map((x) => <option>{x}</option>)}
 		</select>
 	</label>
 	<label>
-		<span>Describe the process or product</span>
-		<textarea
-			name="message"
-			rows="5"
-			required
-			placeholder="What happens today, who is involved, and what you want to change."></textarea>
+		<span>{t.message}</span>
+		<textarea name="message" rows="5" required placeholder={t.messagePlaceholder}></textarea>
 	</label>
-	<p class="form-error" id="brief-error" role="alert" hidden>Please add your name, a valid email and a short description.</p>
+	<p class="form-error" id="brief-error" role="alert" hidden>{t.error}</p>
 	<div class="btn-row">
-		<button type="submit" class="btn btn-primary">Send project brief →</button>
+		<button type="submit" class="btn btn-primary">{t.submit} →</button>
 		{
 			wa && (
 				<a href={wa} class="btn btn-whatsapp" rel="noopener" target="_blank">
-					WhatsApp instead
+					{t.whatsapp}
 				</a>
 			)
 		}
 	</div>
 	<p class="hint">
-		This opens your email app with the brief filled in, addressed to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a
-		>. Nothing is stored on this site.
+		{t.hintBefore} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{t.hintAfter}
 	</p>
 </form>
 
-<script is:inline define:vars={{ email: CONTACT_EMAIL }}>
+<script is:inline define:vars={{ email: CONTACT_EMAIL, mail }}>
 	(function () {
 		var form = document.getElementById('brief-form');
 		if (!form) return;
@@ -106,15 +98,15 @@ const timelines = ['As soon as possible', 'Within 1 to 3 months', 'Later this ye
 				return;
 			}
 			if (err) err.hidden = true;
-			var subject = 'Project brief: ' + get('need') + (get('company') ? ' (' + get('company') + ')' : '');
+			var subject = mail.subject + get('need') + (get('company') ? ' (' + get('company') + ')' : '');
 			var body = [
-				'Name: ' + get('name'),
-				'Company: ' + get('company'),
-				'Role: ' + get('role'),
-				'Email: ' + get('email'),
-				'Need: ' + get('need'),
-				'Engagement: ' + get('type'),
-				'Timeline: ' + get('timeline'),
+				mail.name + ': ' + get('name'),
+				mail.company + ': ' + get('company'),
+				mail.role + ': ' + get('role'),
+				mail.email + ': ' + get('email'),
+				mail.need + ': ' + get('need'),
+				mail.type + ': ' + get('type'),
+				mail.timeline + ': ' + get('timeline'),
 				'',
 				get('message'),
 			].join('\n');

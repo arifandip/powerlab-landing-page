@@ -1,11 +1,17 @@
 ---
-import { ENGAGEMENTS, PRICE_FALLBACK } from '../data/site';
-import { PRIMARY_CTA } from '../consts';
+import { CONTACT_PATH } from '../consts';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	showHeader?: boolean;
 }
 const { showHeader = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].engagements;
+const { ENGAGEMENTS, PRICE_FALLBACK } = getContent(lang);
+const contact = localizePath(CONTACT_PATH, lang);
 ---
 
 <section class="section" id="engagements">
@@ -13,9 +19,9 @@ const { showHeader = true } = Astro.props;
 		{
 			showHeader && (
 				<div class="section-head center">
-					<p class="eyebrow">Engagement models</p>
-					<h2>Start small, commit when you have seen it work.</h2>
-					<p class="lead">Every engagement has a defined scope and outcome before work starts.</p>
+					<p class="eyebrow">{t.eyebrow}</p>
+					<h2>{t.title}</h2>
+					<p class="lead">{t.lead}</p>
 				</div>
 			)
 		}
@@ -23,7 +29,7 @@ const { showHeader = true } = Astro.props;
 			{
 				ENGAGEMENTS.map((e) => (
 					<article class:list={['card', 'plan', { featured: e.featured }]}>
-						{e.featured && <span class="badge">Most common</span>}
+						{e.featured && <span class="badge">{t.badge}</span>}
 						<h3>{e.name}</h3>
 						<p class="for">{e.forWho}</p>
 						<p class="price">{e.price ?? PRICE_FALLBACK}</p>
@@ -32,8 +38,8 @@ const { showHeader = true } = Astro.props;
 								<li>{x}</li>
 							))}
 						</ul>
-						<a href={`${PRIMARY_CTA.href}?type=${encodeURIComponent(e.name)}`} class:list={['btn', e.featured ? 'btn-primary' : 'btn-ghost']}>
-							Ask about {e.name.toLowerCase()}
+						<a href={`${contact}?type=${encodeURIComponent(e.name)}`} class:list={['btn', e.featured ? 'btn-primary' : 'btn-ghost']}>
+							{t.ask(e.name)}
 						</a>
 					</article>
 				))

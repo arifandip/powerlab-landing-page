@@ -189,7 +189,12 @@ export const PLATFORM_GUIDE: PlatformChoice[] = [
 	},
 ];
 
-export const PROCESS_STEPS = [
+export interface ProcessStep {
+	title: string;
+	text: string;
+}
+
+export const PROCESS_STEPS: ProcessStep[] = [
 	{
 		title: "Map the process",
 		text: "We sit with the people doing the work and map how it runs today, so the build solves the real bottleneck.",
@@ -256,7 +261,12 @@ export const ENGAGEMENTS: Engagement[] = [
 	},
 ];
 
-export const FAQS = [
+export interface Faq {
+	q: string;
+	a: string;
+}
+
+export const FAQS: Faq[] = [
 	{
 		q: "Should we use Power Platform or a custom build?",
 		a: "It depends on who uses the system, how many users there are and what they already have licences for. Internal teams on Microsoft 365 usually get the fastest result from Power Platform. External users, large user counts or product ideas usually fit a custom build on Azure or Cloudflare better. We recommend one during discovery and explain the cost of each.",
@@ -280,7 +290,17 @@ export const FAQS = [
  * Public copy stays anonymous: no client name, logo, people's names, prices or quote numbers.
  * The client's name belongs only in the gated roster (see README, "Client roster").
  */
-export const FEATURED_ENGAGEMENT = {
+export interface FeaturedEngagement {
+	label: string;
+	title: string;
+	period: string;
+	summary: string;
+	apps: { name: string; detail: string }[];
+	alsoDelivered: string;
+	tools: string[];
+}
+
+export const FEATURED_ENGAGEMENT: FeaturedEngagement = {
 	label: "Enterprise client, Indonesia (name under NDA)",
 	title: "Eight business applications in about seven months",
 	period: "From December 2025",
@@ -303,4 +323,4 @@ export const FEATURED_ENGAGEMENT = {
 	],
 	alsoDelivered: "Architecture review board documents and solution designs for the programme.",
 	tools: ["Power Apps (canvas)", "SharePoint", "Power Automate", "Microsoft Forms", "Power BI"],
-} as const;
+};

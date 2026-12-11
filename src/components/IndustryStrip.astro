@@ -1,10 +1,16 @@
 ---
-import { INDUSTRIES } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const { INDUSTRIES } = getContent(lang);
 ---
 
-<section class="strip" aria-label="Industries served">
+<section class="strip" aria-label={t.industries.aria}>
 	<div class="container strip-inner">
-		<p>Built for operations and finance teams in</p>
+		<p>{t.industries.lead}</p>
 		<ul>
 			{INDUSTRIES.map((i) => <li>{i}</li>)}
 		</ul>

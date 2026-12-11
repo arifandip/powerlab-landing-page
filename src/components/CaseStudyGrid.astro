@@ -1,12 +1,17 @@
 ---
 import CaseStudyCard from './CaseStudyCard.astro';
-import { CASE_STUDIES } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
 
 interface Props {
 	limit?: number;
 	showHeader?: boolean;
 }
 const { limit, showHeader = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].cases;
+const { CASE_STUDIES } = getContent(lang);
 const studies = limit ? CASE_STUDIES.slice(0, limit) : CASE_STUDIES;
 ---
 
@@ -15,9 +20,9 @@ const studies = limit ? CASE_STUDIES.slice(0, limit) : CASE_STUDIES;
 		{
 			showHeader && (
 				<div class="section-head">
-					<p class="eyebrow">Proof</p>
-					<h2>Processes rebuilt, with numbers to show for it.</h2>
-					<p class="lead">Real projects for operations and finance teams, each with the result it delivered.</p>
+					<p class="eyebrow">{t.eyebrow}</p>
+					<h2>{t.title}</h2>
+					<p class="lead">{t.lead}</p>
 				</div>
 			)
 		}
@@ -27,8 +32,8 @@ const studies = limit ? CASE_STUDIES.slice(0, limit) : CASE_STUDIES;
 		{
 			limit && limit < CASE_STUDIES.length && (
 				<p class="more">
-					<a href="/work" class="btn btn-ghost">
-						See all {CASE_STUDIES.length} case studies →
+					<a href={localizePath('/work', lang)} class="btn btn-ghost">
+						{t.seeAll(CASE_STUDIES.length)} →
 					</a>
 				</p>
 			)

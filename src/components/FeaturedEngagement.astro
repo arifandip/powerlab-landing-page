@@ -1,12 +1,18 @@
 ---
-import { FEATURED_ENGAGEMENT as e } from '../data/site';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].featured;
+const e = getContent(lang).FEATURED_ENGAGEMENT;
 ---
 
 <section class="section" id="featured-engagement" aria-labelledby="featured-engagement-title">
 	<div class="container">
 		<article class="featured">
 			<header>
-				<p class="eyebrow">Featured engagement · {e.period}</p>
+				<p class="eyebrow">{t.eyebrow} · {e.period}</p>
 				<p class="client">{e.label}</p>
 				<h2 id="featured-engagement-title">{e.title}</h2>
 				<p class="summary">{e.summary}</p>
@@ -22,7 +28,7 @@ import { FEATURED_ENGAGEMENT as e } from '../data/site';
 				}
 			</ul>
 			<p class="also">{e.alsoDelivered}</p>
-			<ul class="tools" aria-label="Tools used">
+			<ul class="tools" aria-label={t.tools}>
 				{e.tools.map((t) => <li>{t}</li>)}
 			</ul>
 		</article>
