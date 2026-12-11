@@ -7,8 +7,14 @@ import cloudflare from "@astrojs/cloudflare";
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://example.com",
-	integrations: [mdx(), sitemap()],
+	site: "https://powerlab.id",
+	integrations: [
+		mdx(),
+		sitemap({
+			// English at /, Bahasa Indonesia under /id/
+			i18n: { defaultLocale: "en", locales: { en: "en", id: "id-ID" } },
+		}),
+	],
 	adapter: cloudflare({
 		platformProxy: {
 			enabled: true,

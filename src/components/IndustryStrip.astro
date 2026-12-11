@@ -1,0 +1,58 @@
+---
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const { INDUSTRIES } = getContent(lang);
+---
+
+<section class="strip" aria-label={t.industries.aria}>
+	<div class="container strip-inner">
+		<p>{t.industries.lead}</p>
+		<ul>
+			{INDUSTRIES.map((i) => <li>{i}</li>)}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.strip {
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		background: var(--surface-alt);
+		padding: 1.25rem 0;
+	}
+	.strip-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+	}
+	p {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	ul {
+		gap: 0.5rem;
+	}
+	li {
+		font-weight: 600;
+		font-size: 0.9rem;
+		color: var(--ink-soft);
+		padding: 0.3rem 0.85rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.03);
+	}
+</style>

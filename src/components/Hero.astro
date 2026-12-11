@@ -1,0 +1,254 @@
+---
+import { CONTACT_PATH } from '../consts';
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+const { METRICS } = getContent(lang);
+const l = (p: string) => localizePath(p, lang);
+const statIcons: IconName[] = ['rocket', 'chart', 'clock'];
+---
+
+<section class="hero bg-grid">
+	<span class="glow glow-a" aria-hidden="true"></span>
+	<span class="glow glow-b" aria-hidden="true"></span>
+	<div class="container hero-grid">
+		<div class="hero-copy">
+			<p class="eyebrow">Power Platform · Azure · Cloudflare</p>
+			<h1>
+				{t.hero.titleA} <span class="hl">{t.hero.titleB}</span>
+			</h1>
+			<p class="lead">{t.hero.lead}</p>
+			<div class="btn-row">
+				<a href={l(CONTACT_PATH)} class="btn btn-primary">{t.nav.cta} →</a>
+				<a href={l('/work')} class="btn btn-ghost">{t.hero.results}</a>
+			</div>
+			<ul class="stats" aria-label={t.hero.proof}>
+				{
+					METRICS.map((m, i) => (
+						<li class="stat">
+							<span class="stat-icon">
+								<Icon name={statIcons[i % statIcons.length]} size={18} />
+							</span>
+							<strong>{m.value}</strong>
+							<span class="stat-label">{m.label}</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="hero-visual" aria-hidden="true">
+			<div class="flow">
+				<div class="flow-step">
+					<span class="dot dot-in"></span>
+					<div>
+						<p class="flow-title">{t.hero.inTitle}</p>
+						<p class="flow-sub">{t.hero.inSub}</p>
+					</div>
+				</div>
+				<div class="flow-line"></div>
+				<div class="flow-step flow-core">
+					<span class="dot dot-core"></span>
+					<div>
+						<p class="flow-title">{t.hero.core}</p>
+						<div class="chips">
+							<span class="chip chip-pp">Power Platform</span>
+							<span class="chip chip-az">Azure</span>
+							<span class="chip chip-cf">Cloudflare</span>
+						</div>
+					</div>
+				</div>
+				<div class="flow-line"></div>
+				<div class="flow-step">
+					<span class="dot dot-out"></span>
+					<div>
+						<p class="flow-title">{t.hero.outTitle}</p>
+						<p class="flow-sub">{t.hero.outSub}</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding: 6rem 0 5rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.glow-a {
+		top: -220px;
+		right: -120px;
+		width: 680px;
+		height: 680px;
+	}
+	.glow-b {
+		bottom: -300px;
+		left: -220px;
+		opacity: 0.6;
+	}
+	.hero-grid {
+		display: grid;
+		grid-template-columns: 1.25fr 1fr;
+		gap: 3.5rem;
+		align-items: center;
+	}
+	h1 {
+		letter-spacing: -0.03em;
+	}
+	.hl {
+		background: linear-gradient(90deg, #c9adff, var(--brand) 60%, #a77bff);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.lead {
+		max-width: 620px;
+		margin: 1.25rem 0 1.75rem;
+	}
+	.stats {
+		list-style: none;
+		padding: 0;
+		margin: 2.5rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.75rem;
+		max-width: 620px;
+	}
+	.stat {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 1rem 1rem 1.1rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		background: linear-gradient(180deg, rgba(140, 82, 255, 0.1), rgba(22, 16, 41, 0.6));
+		overflow: hidden;
+	}
+	.stat::after {
+		content: '';
+		position: absolute;
+		left: 1rem;
+		right: 1rem;
+		bottom: 0;
+		height: 2px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, var(--brand), transparent);
+	}
+	.stat-icon {
+		color: var(--brand-dark);
+		margin-bottom: 0.35rem;
+	}
+	.stat strong {
+		font-size: clamp(1.5rem, 3vw, 2rem);
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		color: var(--ink);
+	}
+	.stat-label {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.flow {
+		position: relative;
+		background: linear-gradient(180deg, rgba(29, 22, 56, 0.9), rgba(16, 11, 31, 0.9));
+		border: 1px solid var(--line-strong);
+		border-radius: 24px;
+		padding: 1.75rem;
+		box-shadow: var(--shadow-lg);
+		backdrop-filter: blur(8px);
+	}
+	.flow-step {
+		display: flex;
+		gap: 0.9rem;
+		align-items: flex-start;
+	}
+	.flow-core {
+		background: rgba(140, 82, 255, 0.14);
+		border: 1px solid rgba(183, 148, 255, 0.3);
+		border-radius: var(--radius-sm);
+		padding: 0.9rem;
+		margin: 0 -0.9rem;
+	}
+	.flow-title {
+		font-weight: 700;
+		margin: 0;
+	}
+	.flow-sub {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.flow-line {
+		width: 2px;
+		height: 28px;
+		margin: 0.35rem 0 0.35rem 7px;
+		background: linear-gradient(var(--line-strong), var(--brand));
+	}
+	.dot {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		margin-top: 0.3rem;
+	}
+	.dot-in {
+		background: var(--line-strong);
+		border: 2px solid var(--muted);
+	}
+	.dot-core {
+		background: var(--brand);
+		box-shadow:
+			0 0 0 5px rgba(140, 82, 255, 0.25),
+			0 0 18px var(--brand);
+	}
+	.dot-out {
+		background: var(--success);
+		box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.45rem;
+	}
+	.chip {
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.2rem 0.55rem;
+		border-radius: 999px;
+		background: rgba(10, 7, 20, 0.6);
+		border: 1px solid var(--line-strong);
+	}
+	.chip-pp {
+		color: var(--brand-dark);
+	}
+	.chip-az {
+		color: var(--accent-azure);
+	}
+	.chip-cf {
+		color: var(--accent-cf);
+	}
+	@media (max-width: 900px) {
+		.hero {
+			padding: 3.75rem 0 3.25rem;
+		}
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 520px) {
+		.stats {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

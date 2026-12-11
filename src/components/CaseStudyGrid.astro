@@ -1,0 +1,49 @@
+---
+import CaseStudyCard from './CaseStudyCard.astro';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+interface Props {
+	limit?: number;
+	showHeader?: boolean;
+}
+const { limit, showHeader = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].cases;
+const { CASE_STUDIES } = getContent(lang);
+const studies = limit ? CASE_STUDIES.slice(0, limit) : CASE_STUDIES;
+---
+
+<section class="section" id="work">
+	<div class="container">
+		{
+			showHeader && (
+				<div class="section-head">
+					<p class="eyebrow">{t.eyebrow}</p>
+					<h2>{t.title}</h2>
+					<p class="lead">{t.lead}</p>
+				</div>
+			)
+		}
+		<div class="grid grid-3">
+			{studies.map((s) => <CaseStudyCard study={s} />)}
+		</div>
+		{
+			limit && limit < CASE_STUDIES.length && (
+				<p class="more">
+					<a href={localizePath('/work', lang)} class="btn btn-ghost">
+						{t.seeAll(CASE_STUDIES.length)} →
+					</a>
+				</p>
+			)
+		}
+	</div>
+</section>
+
+<style>
+	.more {
+		margin-top: 2rem;
+		text-align: center;
+	}
+</style>

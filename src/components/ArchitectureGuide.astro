@@ -1,0 +1,72 @@
+---
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+	compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].architecture;
+const { PLATFORM_GUIDE } = getContent(lang);
+const tones = ['pp', 'az', 'cf'] as const;
+const icons = { pp: 'flow', az: 'cloud', cf: 'bolt' } as const;
+---
+
+<section class:list={['section', 'bg-grid', { 'section-alt': !compact }]} id="architecture">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h2>{t.title}</h2>
+			<p class="lead">{t.lead}</p>
+		</div>
+		<div class="grid grid-3">
+			{
+				PLATFORM_GUIDE.map((p, i) => (
+					<article class:list={['card', 'accent-top', `tone-${tones[i]}`]}>
+						<span class="icon-badge">
+							<Icon name={icons[tones[i] ?? 'pp']} />
+						</span>
+						<h3>{p.name}</h3>
+						<p class="best">{p.bestFor}</p>
+						<p class="label">{t.choose}</p>
+						<ul class="check-list">
+							{p.signals.map((s) => (
+								<li>{s}</li>
+							))}
+						</ul>
+						<p class="label">{t.tradeOff}</p>
+						<p class="trade">{p.tradeOff}</p>
+					</article>
+				))
+			}
+		</div>
+		<p class="note">{t.note}</p>
+	</div>
+</section>
+
+<style>
+	.best {
+		color: var(--ink-soft);
+	}
+	.label {
+		font-size: 0.75rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+		margin: 1rem 0 0.25rem;
+	}
+	.trade {
+		font-size: 0.95rem;
+		color: var(--ink-soft);
+		margin: 0;
+	}
+	.note {
+		margin-top: 2rem;
+		max-width: 760px;
+		color: var(--ink-soft);
+	}
+</style>
