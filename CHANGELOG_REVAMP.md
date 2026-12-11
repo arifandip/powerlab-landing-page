@@ -58,7 +58,7 @@ A card near the bottom of the home page, "Enterprise & Confidential Client Track
 - `GET /api/roster` returns the list only to a browser holding a signed session cookie for an approved request, and checks the request is still approved on every call, so setting it back to `rejected` in the database revokes access.
 - Requests go to `POST /api/roster/request`: email, name and phone validated on both sides, a hidden honeypot field, a minimum fill time, optional Cloudflare Turnstile, and rate limits (5 per IP per hour, 3 per email per day, 40 site-wide per hour). Requester details are never written to logs.
 - Emails at `slb.com` and its subdomains are blocked before you are notified (stored as `blocked`, no notification; the visitor sees the normal "received" message). The list is set by `ROSTER_BLOCKED_DOMAINS`, and `ROSTER_BLOCKLIST_MODE=flag` notifies you with a warning instead.
-- You get a notification (Telegram and/or email) with Approve and Reject links. They are HMAC-signed with `ROSTER_SIGNING_SECRET`, expire after 7 days and work once. Opening a link shows a confirmation page and nothing changes until you press the button, so link scanners cannot approve anything.
+- You get a notification (Microsoft Teams, Telegram and/or email) with Approve and Reject links. They are HMAC-signed with `ROSTER_SIGNING_SECRET`, expire after 7 days and work once. Opening a link shows a confirmation page and nothing changes until you press the button, so link scanners cannot approve anything.
 - On approval the requester gets a single-use access link by email (which proves they own the address). If email sending is not set up, the approval page shows the link for you to send yourself. Opening it and pressing Unlock sets a 30-day signed, HttpOnly cookie.
 - SLB was removed from the roster on your request; the `slb.com` blocklist stays.
 
@@ -73,11 +73,16 @@ A card near the bottom of the home page, "Enterprise & Confidential Client Track
 5. Secrets and settings (`npx wrangler secret put <NAME>` for secrets):
    - `ROSTER_SIGNING_SECRET` (secret, required): a random string of at least 32 characters.
    - `ROSTER_SITE_ORIGIN`: `https://powerlab.id`.
-   - Notification, at least one: `ROSTER_TELEGRAM_BOT_TOKEN` (secret) and `ROSTER_TELEGRAM_CHAT_ID`; or `ROSTER_RESEND_API_KEY` (secret), `ROSTER_EMAIL_FROM` and `ROSTER_OWNER_EMAIL`.
+   - Notification, at least one: `ROSTER_TEAMS_WEBHOOK_URL` (secret, see below); or `ROSTER_TELEGRAM_BOT_TOKEN` (secret) and `ROSTER_TELEGRAM_CHAT_ID`; or `ROSTER_RESEND_API_KEY` (secret), `ROSTER_EMAIL_FROM` and `ROSTER_OWNER_EMAIL`. Teams only notifies you; sending the approved visitor their access link by email still needs Resend, otherwise the approval page shows the link for you to send yourself.
    - Optional: `ROSTER_BLOCKED_DOMAINS` (default `slb.com`), `ROSTER_BLOCKLIST_MODE` (`reject` or `flag`), `ROSTER_TURNSTILE_SECRET` with `PUBLIC_TURNSTILE_SITE_KEY` set at build time.
-6. Check your client contracts first. Showing names behind a form is still disclosure: an NDA or a conflict-of-interest clause may forbid naming a client at all, and an approved viewer can screenshot the list.
+6. **Microsoft Teams approvals (optional).** Each request arrives in Teams as a card with the requester's details and Approve and Reject buttons. The buttons open the same signed confirmation pages, so nothing changes until you press the button there.
+   1. In Teams, open **Workflows** (or **Apps > Workflows**) with your Microsoft 365 business account and choose **Create > Post to a chat when a webhook request is received** (or the channel version, **Post to a channel when a webhook request is received**).
+   2. Pick who posts the card (Flow bot) and the chat or channel, then finish the setup and copy the webhook URL it shows.
+   3. Store it as a secret: `npx wrangler secret put ROSTER_TEAMS_WEBHOOK_URL`, and paste the URL. Anyone with that URL can post into your chat, so never put it in code, `wrangler.json`, logs or a commit.
+   4. Send one test request from the site and check the card arrives. If the template is missing, your Microsoft 365 admin may have turned Workflows off for the tenant.
+7. Check your client contracts first. Showing names behind a form is still disclosure: an NDA or a conflict-of-interest clause may forbid naming a client at all, and an approved viewer can screenshot the list.
 
-**Files:** `src/components/ClientRosterCard.astro`, `src/pages/api/roster/` (`index.ts`, `request.ts`, `decide.ts`, `verify.ts`), `src/lib/roster/` (`env.ts`, `crypto.ts`, `http.ts`, `validate.ts`, `tokens.ts`, `notify.ts`), `roster/schema.sql`, `roster/seed.example.sql`, `.gitignore` (ignores `roster/*.local.*` and `private-assets/`), `src/env.d.ts` (type for the optional Turnstile key).
+**Files:** `src/components/ClientRosterCard.astro`, `src/pages/api/roster/` (`index.ts`, `request.ts`, `decide.ts`, `verify.ts`), `src/lib/roster/` (`env.ts`, `crypto.ts`, `http.ts`, `validate.ts`, `tokens.ts`, `notify.ts` with the Teams, Telegram and Resend notifiers), `roster/schema.sql`, `roster/seed.example.sql`, `.gitignore` (ignores `roster/*.local.*` and `private-assets/`), `src/env.d.ts` (type for the optional Turnstile key).
 
 ## Files
 

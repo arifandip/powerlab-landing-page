@@ -12,6 +12,8 @@ export interface RosterEnv {
 	ROSTER_BLOCKLIST_MODE?: string;
 	/** Public origin used in links, e.g. "https://powerlab.id". Defaults to the request's origin. */
 	ROSTER_SITE_ORIGIN?: string;
+	/** Secret. URL of a Teams Workflows "Post to a chat when a webhook request is received" flow. Never log or commit it. */
+	ROSTER_TEAMS_WEBHOOK_URL?: string;
 	/** Telegram notification: bot token and the chat id that receives requests. */
 	ROSTER_TELEGRAM_BOT_TOKEN?: string;
 	ROSTER_TELEGRAM_CHAT_ID?: string;
