@@ -1,0 +1,76 @@
+---
+import { PLATFORM_GUIDE } from '../data/site';
+
+interface Props {
+	compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const tones = ['pp', 'az', 'cf'];
+---
+
+<section class:list={['section', { 'section-alt': !compact }]} id="architecture">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">Architecture</p>
+			<h2>Power Platform, Azure or Cloudflare? We pick on cost and fit, not habit.</h2>
+			<p class="lead">
+				The wrong platform costs you twice: once in licences and again when you rebuild. Here is how we decide.
+			</p>
+		</div>
+		<div class="grid grid-3">
+			{
+				PLATFORM_GUIDE.map((p, i) => (
+					<article class:list={['card', 'platform', `platform-${tones[i]}`]}>
+						<h3>{p.name}</h3>
+						<p class="best">{p.bestFor}</p>
+						<p class="label">Choose it when</p>
+						<ul class="check-list">
+							{p.signals.map((s) => (
+								<li>{s}</li>
+							))}
+						</ul>
+						<p class="label">Trade-off</p>
+						<p class="trade">{p.tradeOff}</p>
+					</article>
+				))
+			}
+		</div>
+		<p class="note">
+			Many systems use more than one: a Power Apps front end for staff, an Azure or Cloudflare API for external users, and
+			Power BI on top. We design the boundaries so each part stays cheap to run and easy to own.
+		</p>
+	</div>
+</section>
+
+<style>
+	.platform {
+		border-top: 4px solid var(--brand);
+	}
+	.platform-az {
+		border-top-color: var(--accent-azure);
+	}
+	.platform-cf {
+		border-top-color: var(--accent-cf);
+	}
+	.best {
+		color: var(--ink-soft);
+	}
+	.label {
+		font-size: 0.75rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+		margin: 1rem 0 0.25rem;
+	}
+	.trade {
+		font-size: 0.95rem;
+		color: var(--ink-soft);
+		margin: 0;
+	}
+	.note {
+		margin-top: 2rem;
+		max-width: 760px;
+		color: var(--ink-soft);
+	}
+</style>

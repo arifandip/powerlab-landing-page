@@ -1,0 +1,183 @@
+---
+import { CONTACT_EMAIL, whatsappUrl } from '../consts';
+import { ENGAGEMENTS } from '../data/site';
+
+const wa = whatsappUrl();
+const needs = [
+	'Power Platform app or automation',
+	'Power BI reporting',
+	'Custom web app or portal',
+	'SaaS platform or MVP',
+	'OCR / document automation pipeline',
+	'Not sure yet',
+];
+const timelines = ['As soon as possible', 'Within 1 to 3 months', 'Later this year', 'Just exploring'];
+---
+
+<form id="brief-form" class="card form" novalidate>
+	<div class="row">
+		<label>
+			<span>Your name</span>
+			<input name="name" type="text" autocomplete="name" required />
+		</label>
+		<label>
+			<span>Company</span>
+			<input name="company" type="text" autocomplete="organization" />
+		</label>
+	</div>
+	<div class="row">
+		<label>
+			<span>Work email</span>
+			<input name="email" type="email" autocomplete="email" required />
+		</label>
+		<label>
+			<span>Role</span>
+			<input name="role" type="text" autocomplete="organization-title" placeholder="e.g. Operations Manager" />
+		</label>
+	</div>
+	<div class="row">
+		<label>
+			<span>What do you need?</span>
+			<select name="need">
+				{needs.map((n) => <option>{n}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Engagement</span>
+			<select name="type" id="brief-type">
+				<option>Not sure yet</option>
+				{ENGAGEMENTS.map((e) => <option>{e.name}</option>)}
+			</select>
+		</label>
+	</div>
+	<label>
+		<span>Timeline</span>
+		<select name="timeline">
+			{timelines.map((t) => <option>{t}</option>)}
+		</select>
+	</label>
+	<label>
+		<span>Describe the process or product</span>
+		<textarea
+			name="message"
+			rows="5"
+			required
+			placeholder="What happens today, who is involved, and what you want to change."></textarea>
+	</label>
+	<p class="form-error" id="brief-error" role="alert" hidden>Please add your name, a valid email and a short description.</p>
+	<div class="btn-row">
+		<button type="submit" class="btn btn-primary">Send project brief →</button>
+		{
+			wa && (
+				<a href={wa} class="btn btn-whatsapp" rel="noopener" target="_blank">
+					WhatsApp instead
+				</a>
+			)
+		}
+	</div>
+	<p class="hint">
+		This opens your email app with the brief filled in, addressed to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a
+		>. Nothing is stored on this site.
+	</p>
+</form>
+
+<script is:inline define:vars={{ email: CONTACT_EMAIL }}>
+	(function () {
+		var form = document.getElementById('brief-form');
+		if (!form) return;
+		var params = new URLSearchParams(window.location.search);
+		var preset = params.get('type');
+		var typeSelect = document.getElementById('brief-type');
+		if (preset && typeSelect) {
+			for (var i = 0; i < typeSelect.options.length; i++) {
+				if (typeSelect.options[i].text === preset) typeSelect.selectedIndex = i;
+			}
+		}
+		form.addEventListener('submit', function (ev) {
+			ev.preventDefault();
+			var data = new FormData(form);
+			var get = function (k) {
+				return String(data.get(k) || '').trim();
+			};
+			var err = document.getElementById('brief-error');
+			var valid = get('name') && /.+@.+\..+/.test(get('email')) && get('message');
+			if (!valid) {
+				if (err) err.hidden = false;
+				return;
+			}
+			if (err) err.hidden = true;
+			var subject = 'Project brief: ' + get('need') + (get('company') ? ' (' + get('company') + ')' : '');
+			var body = [
+				'Name: ' + get('name'),
+				'Company: ' + get('company'),
+				'Role: ' + get('role'),
+				'Email: ' + get('email'),
+				'Need: ' + get('need'),
+				'Engagement: ' + get('type'),
+				'Timeline: ' + get('timeline'),
+				'',
+				get('message'),
+			].join('\n');
+			window.location.href =
+				'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+		});
+	})();
+</script>
+
+<style>
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 2rem;
+	}
+	.row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+	label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	input,
+	select,
+	textarea {
+		font: inherit;
+		font-weight: 400;
+		font-size: 1rem;
+		padding: 0.7rem 0.8rem;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #fff;
+		color: var(--ink);
+	}
+	input:focus,
+	select:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--brand);
+		box-shadow: 0 0 0 3px rgba(140, 82, 255, 0.18);
+	}
+	.form-error {
+		color: #b42318;
+		font-size: 0.9rem;
+		margin: 0;
+	}
+	.hint {
+		font-size: 0.85rem;
+		color: var(--muted);
+		margin: 0;
+	}
+	@media (max-width: 640px) {
+		.row {
+			grid-template-columns: 1fr;
+		}
+		.form {
+			padding: 1.25rem;
+		}
+	}
+</style>

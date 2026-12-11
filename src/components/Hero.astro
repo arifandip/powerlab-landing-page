@@ -1,0 +1,187 @@
+---
+import { PRIMARY_CTA } from '../consts';
+import { METRICS } from '../data/site';
+---
+
+<section class="hero">
+	<div class="container hero-grid">
+		<div class="hero-copy">
+			<p class="eyebrow">Power Platform · Azure · Cloudflare</p>
+			<h1>
+				Enterprise automation that ships in weeks. <span class="hl">Custom software that scales without the licence bill.</span>
+			</h1>
+			<p class="lead">
+				Powerlab replaces paper, spreadsheets and email approvals with Power Apps, Power Automate and Power BI. When a
+				process outgrows low-code, we build full-stack web apps, SaaS platforms and OCR pipelines on Azure and Cloudflare.
+			</p>
+			<div class="btn-row">
+				<a href={PRIMARY_CTA.href} class="btn btn-primary">{PRIMARY_CTA.label} →</a>
+				<a href="/work" class="btn btn-ghost">See the results</a>
+			</div>
+			<ul class="hero-proof" aria-label="Track record">
+				{
+					METRICS.map((m) => (
+						<li>
+							<strong>{m.value}</strong> {m.label}
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="hero-visual" aria-hidden="true">
+			<div class="flow">
+				<div class="flow-step">
+					<span class="dot dot-in"></span>
+					<div>
+						<p class="flow-title">Paper form, spreadsheet, email</p>
+						<p class="flow-sub">Retyped, chased, lost</p>
+					</div>
+				</div>
+				<div class="flow-line"></div>
+				<div class="flow-step flow-core">
+					<span class="dot dot-core"></span>
+					<div>
+						<p class="flow-title">Powerlab build</p>
+						<div class="chips">
+							<span class="chip chip-pp">Power Platform</span>
+							<span class="chip chip-az">Azure</span>
+							<span class="chip chip-cf">Cloudflare</span>
+						</div>
+					</div>
+				</div>
+				<div class="flow-line"></div>
+				<div class="flow-step">
+					<span class="dot dot-out"></span>
+					<div>
+						<p class="flow-title">Validated, approved, reported</p>
+						<p class="flow-sub">Live dashboard and audit trail</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding: 5.5rem 0 4.5rem;
+		background:
+			radial-gradient(900px 420px at 85% -10%, rgba(140, 82, 255, 0.18), transparent 60%),
+			radial-gradient(700px 360px at -10% 110%, rgba(10, 124, 214, 0.08), transparent 60%),
+			var(--surface);
+	}
+	.hero-grid {
+		display: grid;
+		grid-template-columns: 1.25fr 1fr;
+		gap: 3rem;
+		align-items: center;
+	}
+	.hl {
+		background: linear-gradient(90deg, var(--brand), var(--brand-dark));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.lead {
+		max-width: 620px;
+		margin: 1.25rem 0 1.75rem;
+	}
+	.hero-proof {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		list-style: none;
+		padding: 0;
+		margin: 2rem 0 0;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.hero-proof strong {
+		color: var(--ink);
+		font-size: 1.1rem;
+	}
+	.flow {
+		background: #fff;
+		border: 1px solid var(--line);
+		border-radius: 20px;
+		padding: 1.75rem;
+		box-shadow: var(--shadow-lg);
+	}
+	.flow-step {
+		display: flex;
+		gap: 0.9rem;
+		align-items: flex-start;
+	}
+	.flow-core {
+		background: var(--brand-soft);
+		border-radius: var(--radius-sm);
+		padding: 0.9rem;
+		margin: 0 -0.9rem;
+	}
+	.flow-title {
+		font-weight: 700;
+		margin: 0;
+	}
+	.flow-sub {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.flow-line {
+		width: 2px;
+		height: 28px;
+		margin: 0.35rem 0 0.35rem 7px;
+		background: linear-gradient(var(--line), var(--brand));
+	}
+	.dot {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		margin-top: 0.3rem;
+	}
+	.dot-in {
+		background: #d6d2e3;
+	}
+	.dot-core {
+		background: var(--brand);
+		box-shadow: 0 0 0 5px rgba(140, 82, 255, 0.2);
+	}
+	.dot-out {
+		background: #1fa855;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.45rem;
+	}
+	.chip {
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.2rem 0.55rem;
+		border-radius: 999px;
+		background: #fff;
+		border: 1px solid var(--line);
+	}
+	.chip-pp {
+		color: var(--brand-dark);
+	}
+	.chip-az {
+		color: var(--accent-azure);
+	}
+	.chip-cf {
+		color: #c25e0c;
+	}
+	@media (max-width: 900px) {
+		.hero {
+			padding: 3.5rem 0 3rem;
+		}
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

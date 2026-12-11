@@ -1,0 +1,47 @@
+---
+import { PROCESS_STEPS } from '../data/site';
+---
+
+<section class="section section-alt" id="approach">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">How we work</p>
+			<h2>As-is, to-be, prototype, then build.</h2>
+			<p class="lead">No big-bang delivery. You see working software early and steer it every week.</p>
+		</div>
+		<ol class="steps">
+			{
+				PROCESS_STEPS.map((step, i) => (
+					<li class="card">
+						<span class="num">{String(i + 1).padStart(2, '0')}</span>
+						<h3>{step.title}</h3>
+						<p>{step.text}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.steps {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	}
+	.num {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		color: var(--brand);
+		margin-bottom: 0.5rem;
+	}
+	p {
+		color: var(--ink-soft);
+		font-size: 0.95rem;
+		margin: 0;
+	}
+</style>

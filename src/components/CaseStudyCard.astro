@@ -1,0 +1,49 @@
+---
+import type { CaseStudy } from '../data/site';
+
+interface Props {
+	study: CaseStudy;
+}
+const { study } = Astro.props;
+---
+
+<article class="card case" id={study.slug}>
+	<p class="result">{study.result}</p>
+	<h3>{study.title}</h3>
+	<p class="summary">{study.summary}</p>
+	<div class="meta">
+		<span class="duration">Built in {study.duration}</span>
+		<ul class="tag-list" aria-label="Tools used">
+			{study.tools.map((t) => <li class="tag">{t}</li>)}
+		</ul>
+	</div>
+</article>
+
+<style>
+	.case {
+		display: flex;
+		flex-direction: column;
+	}
+	.result {
+		font-size: 1.15rem;
+		font-weight: 800;
+		color: var(--brand-dark);
+		line-height: 1.3;
+		margin-bottom: 0.75rem;
+	}
+	.summary {
+		color: var(--ink-soft);
+		font-size: 0.95rem;
+		flex: 1;
+	}
+	.meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+	.duration {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+</style>

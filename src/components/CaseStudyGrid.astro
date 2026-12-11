@@ -1,0 +1,44 @@
+---
+import CaseStudyCard from './CaseStudyCard.astro';
+import { CASE_STUDIES } from '../data/site';
+
+interface Props {
+	limit?: number;
+	showHeader?: boolean;
+}
+const { limit, showHeader = true } = Astro.props;
+const studies = limit ? CASE_STUDIES.slice(0, limit) : CASE_STUDIES;
+---
+
+<section class="section" id="work">
+	<div class="container">
+		{
+			showHeader && (
+				<div class="section-head">
+					<p class="eyebrow">Proof</p>
+					<h2>Processes rebuilt, with numbers to show for it.</h2>
+					<p class="lead">Real projects for operations and finance teams, each with the result it delivered.</p>
+				</div>
+			)
+		}
+		<div class="grid grid-3">
+			{studies.map((s) => <CaseStudyCard study={s} />)}
+		</div>
+		{
+			limit && limit < CASE_STUDIES.length && (
+				<p class="more">
+					<a href="/work" class="btn btn-ghost">
+						See all {CASE_STUDIES.length} case studies →
+					</a>
+				</p>
+			)
+		}
+	</div>
+</section>
+
+<style>
+	.more {
+		margin-top: 2rem;
+		text-align: center;
+	}
+</style>

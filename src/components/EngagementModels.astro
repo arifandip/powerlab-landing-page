@@ -1,0 +1,81 @@
+---
+import { ENGAGEMENTS, PRICE_FALLBACK } from '../data/site';
+import { PRIMARY_CTA } from '../consts';
+
+interface Props {
+	showHeader?: boolean;
+}
+const { showHeader = true } = Astro.props;
+---
+
+<section class="section" id="engagements">
+	<div class="container">
+		{
+			showHeader && (
+				<div class="section-head center">
+					<p class="eyebrow">Engagement models</p>
+					<h2>Start small, commit when you have seen it work.</h2>
+					<p class="lead">Every engagement has a defined scope and outcome before work starts.</p>
+				</div>
+			)
+		}
+		<div class="grid grid-3">
+			{
+				ENGAGEMENTS.map((e) => (
+					<article class:list={['card', 'plan', { featured: e.featured }]}>
+						{e.featured && <span class="badge">Most common</span>}
+						<h3>{e.name}</h3>
+						<p class="for">{e.forWho}</p>
+						<p class="price">{e.price ?? PRICE_FALLBACK}</p>
+						<ul class="check-list">
+							{e.includes.map((x) => (
+								<li>{x}</li>
+							))}
+						</ul>
+						<a href={`${PRIMARY_CTA.href}?type=${encodeURIComponent(e.name)}`} class:list={['btn', e.featured ? 'btn-primary' : 'btn-ghost']}>
+							Ask about {e.name.toLowerCase()}
+						</a>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.plan {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.plan .check-list {
+		flex: 1;
+		margin-bottom: 1.25rem;
+	}
+	.featured {
+		border: 2px solid var(--brand);
+		box-shadow: var(--shadow-lg);
+	}
+	.badge {
+		position: absolute;
+		top: -0.8rem;
+		left: 1.5rem;
+		background: var(--brand);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+	}
+	.for {
+		color: var(--ink-soft);
+		font-size: 0.95rem;
+	}
+	.price {
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: var(--ink);
+		margin: 0.25rem 0 0.75rem;
+	}
+</style>

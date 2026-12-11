@@ -1,0 +1,48 @@
+---
+import { PRIMARY_CTA } from '../consts';
+
+interface Props {
+	eyebrow: string;
+	title: string;
+	lead: string;
+	showCta?: boolean;
+}
+const { eyebrow, title, lead, showCta = true } = Astro.props;
+---
+
+<section class="page-hero">
+	<div class="container">
+		<p class="eyebrow">{eyebrow}</p>
+		<h1>{title}</h1>
+		<p class="lead">{lead}</p>
+		{
+			showCta && (
+				<div class="btn-row">
+					<a href={PRIMARY_CTA.href} class="btn btn-primary">
+						{PRIMARY_CTA.label} →
+					</a>
+					<a href="/work" class="btn btn-ghost">
+						See the results
+					</a>
+				</div>
+			)
+		}
+		<slot />
+	</div>
+</section>
+
+<style>
+	.page-hero {
+		padding: 4.5rem 0 3.5rem;
+		background: radial-gradient(800px 360px at 90% -20%, rgba(140, 82, 255, 0.16), transparent 60%), var(--surface);
+		border-bottom: 1px solid var(--line);
+	}
+	h1 {
+		max-width: 880px;
+		font-size: clamp(2rem, 4.2vw, 3rem);
+	}
+	.lead {
+		max-width: 720px;
+		margin-bottom: 1.75rem;
+	}
+</style>

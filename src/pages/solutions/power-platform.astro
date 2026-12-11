@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import OfferGrid from '../../components/OfferGrid.astro';
+import CaseStudyGrid from '../../components/CaseStudyGrid.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import CTASection from '../../components/CTASection.astro';
+import { POWER_PLATFORM_OFFERS } from '../../data/site';
+---
+
+<BaseLayout
+	title="Microsoft Power Platform consulting | Powerlab"
+	description="Power Apps, Power Automate, Power BI, AI Builder and Dataverse systems that replace paper, spreadsheets and email approvals. 27 projects delivered, 16K+ hours saved."
+>
+	<PageHero
+		eyebrow="Power Platform solutions"
+		title="Manual paperwork in. An automated, governed system out."
+		lead="We design and build Power Apps, Power Automate and Power BI systems for operations, logistics and finance teams, inside your Microsoft 365 tenant, with documentation and training so your team owns the result."
+	/>
+	<OfferGrid
+		eyebrow="What we build"
+		title="Six capabilities, one goal: less manual work."
+		lead="Production-grade builds with proper environments, security roles and solution-based releases, not one-off prototypes."
+		offers={POWER_PLATFORM_OFFERS}
+	/>
+	<section class="section section-alt">
+		<div class="container grid grid-2 fit">
+			<div>
+				<p class="eyebrow">When Power Platform fits</p>
+				<h2>The fastest route when your users already live in Microsoft 365.</h2>
+			</div>
+			<ul class="check-list big">
+				<li>Your staff already have Microsoft 365 licences</li>
+				<li>The process is internal: approvals, inspections, requests, tracking</li>
+				<li>You need it live in weeks, with IT governance intact</li>
+				<li>Data sits in SharePoint, Excel, Dataverse or exports from your ERP</li>
+				<li>External users or very large user counts? <a href="/solutions/full-stack-cloud">See full-stack builds</a></li>
+			</ul>
+		</div>
+	</section>
+	<CaseStudyGrid showHeader={true} />
+	<ProcessSteps />
+	<CTASection title="Have a process that should already be an app?" />
+</BaseLayout>
+
+<style>
+	.fit {
+		align-items: center;
+	}
+	.big li {
+		font-size: 1.02rem;
+		margin: 0.6rem 0;
+	}
+</style>

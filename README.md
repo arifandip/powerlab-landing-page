@@ -1,64 +1,38 @@
-# Astro Starter Kit: Blog
+# powerlab.id website
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/astro-blog-starter-template)
+Marketing site for Powerlab: Microsoft Power Platform solutions and custom full-stack systems on Azure and Cloudflare.
 
-![Astro Template Preview](https://github.com/withastro/astro/assets/2244813/ff10799f-a816-4703-b967-c78997e8323d)
+Built with [Astro](https://astro.build) and the Cloudflare adapter. Pages are prerendered to static HTML.
 
-<!-- dash-content-start -->
+## Commands
 
-Create a blog with Astro and deploy it on Cloudflare Workers as a [static website](https://developers.cloudflare.com/workers/static-assets/).
+| Command             | What it does                                         |
+| :------------------ | :--------------------------------------------------- |
+| `npm ci`            | Install dependencies from the lockfile               |
+| `npm run dev`       | Local dev server at `localhost:4321`                 |
+| `npm run build`     | Build the site to `./dist/`                          |
+| `npm run typecheck` | `astro check` plus `tsc --noEmit`                    |
+| `npm run preview`   | Build, then serve locally with Wrangler              |
+| `npm run deploy`    | Deploys to Cloudflare. Only run after review.        |
 
-Features:
+## Where to edit content
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and OpenGraph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-- ✅ Built-in Observability logging
+- `src/consts.ts`: site name, contact email, WhatsApp number, location, navigation.
+- `src/data/site.ts`: metrics, case studies, service offers, platform guide, process steps, engagement models and prices, FAQ.
+- `src/pages/`: page layout and page-specific copy.
+- `src/components/`: shared sections (hero, solution tracks, architecture guide, case studies, engagements, FAQ, CTA, contact form).
+- `src/styles/global.css`: design tokens (brand violet `#8c52ff`) and base styles.
+- `public/`: favicon, Open Graph image, robots.txt.
 
-<!-- dash-content-end -->
+## Pages
 
-## Getting Started
+| Route                         | Purpose                                                      |
+| :---------------------------- | :----------------------------------------------------------- |
+| `/`                           | Positioning, proof, two solution tracks, platform guide, CTA |
+| `/solutions/power-platform`   | Power Platform services and case studies                     |
+| `/solutions/full-stack-cloud` | Custom builds on Azure and Cloudflare                        |
+| `/work`                       | All case studies with results                                |
+| `/pricing`                    | Engagement models and FAQ                                    |
+| `/contact`                    | Project brief form (opens a pre-filled email)                |
 
-Outside of this repo, you can start a new project with this template using [C3](https://developers.cloudflare.com/pages/get-started/c3/) (the `create-cloudflare` CLI):
-
-```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/astro-blog-starter-template
-```
-
-A live public deployment of this template is available at [https://astro-blog-starter-template.templates.workers.dev](https://astro-blog-starter-template.templates.workers.dev)
-
-## 🚀 Project Structure
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                           | Action                                           |
-| :-------------------------------- | :----------------------------------------------- |
-| `npm install`                     | Installs dependencies                            |
-| `npm run dev`                     | Starts local dev server at `localhost:4321`      |
-| `npm run build`                   | Build your production site to `./dist/`          |
-| `npm run preview`                 | Preview your build locally, before deploying     |
-| `npm run astro ...`               | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help`         | Get help using the Astro CLI                     |
-| `npm run build && npm run deploy` | Deploy your production site to Cloudflare        |
-| `npm wrangler tail`               | View real-time logs for all Workers              |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+See `CHANGELOG_REVAMP.md` for the December 2026 revamp and the placeholders still to review.

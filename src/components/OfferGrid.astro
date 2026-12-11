@@ -1,0 +1,42 @@
+---
+import type { Offer } from '../data/site';
+
+interface Props {
+	offers: Offer[];
+	eyebrow: string;
+	title: string;
+	lead?: string;
+}
+const { offers, eyebrow, title, lead } = Astro.props;
+---
+
+<section class="section">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">{eyebrow}</p>
+			<h2>{title}</h2>
+			{lead && <p class="lead">{lead}</p>}
+		</div>
+		<div class="grid grid-3">
+			{
+				offers.map((o) => (
+					<article class="card">
+						<h3>{o.title}</h3>
+						<p class="outcome">{o.outcome}</p>
+						<ul class="check-list">
+							{o.points.map((p) => (
+								<li>{p}</li>
+							))}
+						</ul>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.outcome {
+		color: var(--ink-soft);
+	}
+</style>

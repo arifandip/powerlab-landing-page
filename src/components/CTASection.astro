@@ -1,0 +1,79 @@
+---
+import { CONTACT_EMAIL, PRIMARY_CTA, whatsappUrl } from '../consts';
+
+interface Props {
+	title?: string;
+	text?: string;
+}
+const {
+	title = 'Got a process still running on paper, spreadsheets or email?',
+	text = "Send us a short brief. We'll reply with an honest view on whether Power Platform, a custom build or nothing at all is the right move.",
+} = Astro.props;
+const wa = whatsappUrl();
+---
+
+<section class="cta">
+	<div class="container cta-inner">
+		<div>
+			<h2>{title}</h2>
+			<p>{text}</p>
+		</div>
+		<div class="btn-row">
+			<a href={PRIMARY_CTA.href} class="btn btn-light">{PRIMARY_CTA.label} →</a>
+			{
+				wa ? (
+					<a href={wa} class="btn btn-whatsapp" rel="noopener" target="_blank">
+						Chat on WhatsApp
+					</a>
+				) : (
+					<a href={`mailto:${CONTACT_EMAIL}`} class="btn btn-outline-light">
+						{CONTACT_EMAIL}
+					</a>
+				)
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.cta {
+		padding: 4.5rem 0;
+		background:
+			radial-gradient(600px 300px at 90% 0%, rgba(255, 255, 255, 0.15), transparent 60%),
+			linear-gradient(135deg, var(--brand-dark), var(--brand));
+		color: #fff;
+	}
+	.cta-inner {
+		display: grid;
+		grid-template-columns: 1.6fr 1fr;
+		gap: 2rem;
+		align-items: center;
+	}
+	h2 {
+		color: #fff;
+	}
+	p {
+		color: rgba(255, 255, 255, 0.88);
+		margin: 0;
+		max-width: 620px;
+	}
+	.btn-row {
+		justify-content: flex-end;
+	}
+	.btn-light {
+		background: #fff;
+		color: var(--brand-ink);
+	}
+	.btn-outline-light {
+		border-color: rgba(255, 255, 255, 0.6);
+		color: #fff;
+	}
+	@media (max-width: 860px) {
+		.cta-inner {
+			grid-template-columns: 1fr;
+		}
+		.btn-row {
+			justify-content: flex-start;
+		}
+	}
+</style>

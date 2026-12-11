@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { CONTACT_EMAIL, LOCATION } from '../consts';
+---
+
+<BaseLayout
+	title="Start a project | Powerlab"
+	description="Send Powerlab a short project brief about your process, app or product. You'll get an honest view on the right platform and next step."
+>
+	<section class="section contact">
+		<div class="container contact-grid">
+			<div>
+				<p class="eyebrow">Start a project</p>
+				<h1>Tell us what's slowing your team down.</h1>
+				<p class="lead">
+					A few lines are enough. We'll reply with an honest view: Power Platform, a custom build on Azure or Cloudflare, or
+					a simpler fix.
+				</p>
+				<ul class="check-list">
+					<li>What happens today and who is involved</li>
+					<li>Roughly how many users, inside or outside your company</li>
+					<li>Any system it must connect to, like SAP, an ERP or SharePoint</li>
+				</ul>
+				<p class="direct">
+					Prefer email? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
+					<span>{LOCATION}</span>
+				</p>
+			</div>
+			<ContactForm />
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.contact {
+		background: radial-gradient(800px 360px at 90% -20%, rgba(140, 82, 255, 0.14), transparent 60%), var(--surface);
+	}
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1fr 1.2fr;
+		gap: 3rem;
+		align-items: start;
+	}
+	h1 {
+		font-size: clamp(2rem, 4vw, 2.8rem);
+	}
+	.direct {
+		margin-top: 1.5rem;
+		color: var(--ink-soft);
+	}
+	.direct span {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	@media (max-width: 900px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

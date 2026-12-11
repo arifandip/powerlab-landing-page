@@ -2,30 +2,56 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
+import { CONTACT_EMAIL, LOCATION, SITE_NAME, SITE_URL } from '../consts';
 
 interface Props {
 	title: string;
 	description: string;
 	image?: string;
+	noindex?: boolean;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { title, description, image = '/og-image.png', noindex = false } = Astro.props;
 
-const { title, description, image = '/blog-placeholder-1.jpg' } = Astro.props;
+const site = Astro.site ?? new URL(SITE_URL);
+const canonicalURL = new URL(Astro.url.pathname, site);
+const imageURL = new URL(image, site);
+
+const organization = {
+	'@context': 'https://schema.org',
+	'@type': 'ProfessionalService',
+	name: SITE_NAME,
+	url: site.toString(),
+	email: CONTACT_EMAIL,
+	description,
+	areaServed: 'Indonesia',
+	address: { '@type': 'PostalAddress', addressCountry: 'ID' },
+	slogan: 'Power Platform reliability. Full-stack cloud speed.',
+	knowsAbout: [
+		'Microsoft Power Platform',
+		'Power Apps',
+		'Power Automate',
+		'Power BI',
+		'Dataverse',
+		'Microsoft Azure',
+		'Cloudflare Workers',
+		'Document OCR automation',
+	],
+	location: LOCATION,
+};
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#8c52ff" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
 <meta name="generator" content={Astro.generator} />
-
-<!-- Font preloads -->
-<link rel="preload" href="/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin />
-<link rel="preload" href="/fonts/atkinson-bold.woff" as="font" type="font/woff" crossorigin />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex" />}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -34,14 +60,19 @@ const { title, description, image = '/blog-placeholder-1.jpg' } = Astro.props;
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:locale" content="en_US" />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+
+<!-- Structured data -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
