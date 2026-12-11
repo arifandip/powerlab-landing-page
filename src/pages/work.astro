@@ -2,17 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CaseStudyGrid from '../components/CaseStudyGrid.astro';
+import FeaturedEngagement from '../components/FeaturedEngagement.astro';
 import CTASection from '../components/CTASection.astro';
 import { METRICS } from '../data/site';
 ---
 
 <BaseLayout
 	title="Case studies and results | Powerlab"
-	description="Eight processes rebuilt with Power Apps, Power Automate, Power BI and AI Builder: US$86,370 saved on inventory, 96% productivity boost on invoice validation, and more."
+	description="Eight business applications for an enterprise client in Indonesia, plus processes rebuilt with Power Apps, Power Automate, Power BI and AI Builder: US$86,370 saved on inventory, 96% productivity boost on invoice validation, and more."
 >
 	<PageHero
 		eyebrow="Work"
-		title="Eight processes, rebuilt. Here is what changed."
+		title="Processes rebuilt. Here is what changed."
 		lead="Each project replaced paper, spreadsheets or email with a system people use every day."
 		showCta={false}
 	>
@@ -27,6 +28,7 @@ import { METRICS } from '../data/site';
 			}
 		</ul>
 	</PageHero>
+	<FeaturedEngagement />
 	<CaseStudyGrid showHeader={false} />
 	<CTASection title="Want results like these in your process?" />
 </BaseLayout>

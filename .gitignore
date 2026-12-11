@@ -200,3 +200,8 @@ dist
 
 ### Astro ###
 .astro/
+
+### Client roster (never commit real client data) ###
+roster/*.local.sql
+roster/*.local.*
+private-assets/

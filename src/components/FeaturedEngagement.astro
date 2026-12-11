@@ -1,0 +1,98 @@
+---
+import { FEATURED_ENGAGEMENT as e } from '../data/site';
+---
+
+<section class="section" id="featured-engagement" aria-labelledby="featured-engagement-title">
+	<div class="container">
+		<article class="featured">
+			<header>
+				<p class="eyebrow">Featured engagement · {e.period}</p>
+				<p class="client">{e.label}</p>
+				<h2 id="featured-engagement-title">{e.title}</h2>
+				<p class="summary">{e.summary}</p>
+			</header>
+			<ul class="apps">
+				{
+					e.apps.map((app) => (
+						<li>
+							<strong>{app.name}</strong>
+							<span>{app.detail}</span>
+						</li>
+					))
+				}
+			</ul>
+			<p class="also">{e.alsoDelivered}</p>
+			<ul class="tools" aria-label="Tools used">
+				{e.tools.map((t) => <li>{t}</li>)}
+			</ul>
+		</article>
+	</div>
+</section>
+
+<style>
+	.featured {
+		background: #fff;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		padding: clamp(1.5rem, 3vw, 2.5rem);
+		border-top: 4px solid var(--brand);
+	}
+	.client {
+		display: inline-block;
+		background: var(--brand-soft);
+		color: var(--brand-ink);
+		border-radius: 999px;
+		padding: 0.25rem 0.75rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+		margin: 0 0 0.75rem;
+	}
+	h2 {
+		margin: 0 0 0.75rem;
+	}
+	.summary {
+		color: var(--muted);
+		max-width: 760px;
+	}
+	.apps {
+		list-style: none;
+		padding: 0;
+		margin: 1.5rem 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 1rem;
+	}
+	.apps li {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		padding: 1rem 1.1rem;
+	}
+	.apps strong {
+		display: block;
+		margin-bottom: 0.3rem;
+	}
+	.apps span {
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.also {
+		font-weight: 600;
+		margin: 0 0 1rem;
+	}
+	.tools {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.tools li {
+		font-size: 0.85rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 0.2rem 0.7rem;
+		color: var(--muted);
+	}
+</style>

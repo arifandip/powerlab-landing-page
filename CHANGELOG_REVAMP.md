@@ -12,7 +12,9 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 
 - `npm run build`: passes, 7 pages prerendered, sitemap generated.
 - `npx tsc --noEmit`: passes.
-- `npx astro check`: 0 errors, 0 warnings, 0 hints (30 files).
+- `npx astro check`: 0 errors, 0 warnings, 0 hints (42 files).
+- The roster's signing, single-use link and blocklist logic was exercised in a small offline script (signatures verify, tampered or wrong-secret links fail, `slb.com` and its subdomains are blocked). The endpoints themselves were not run against a database, since no D1 database exists yet.
+- The build prints two notices that were already there with the starter: the adapter enabling sessions with a `SESSION` KV binding, and sharp not running on Cloudflare. Neither breaks the build.
 - Not done: a visual check in a browser. No browser was available in the build environment. Run `npm run dev` and look at each page on desktop and mobile before merging.
 
 ## Conversion changes
@@ -40,36 +42,71 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 | 7 | `src/data/site.ts` → `FULL_STACK_OFFERS`, and the Azure/Cloudflare stack cards on the full-stack page | Service descriptions and named technologies. Remove anything you don't want to sell yet. |
 | 8 | `src/data/site.ts` → `FAQS` | Four drafted answers. Check the wording matches how you sell. |
 | 9 | `src/data/site.ts` → `CASE_STUDIES[].summary` | One-line summaries rewritten from the live site. Results, durations and tools are unchanged. |
-| 10 | `public/favicon.svg`, header brand mark | Simple violet "P" mark, not your real logo. Replace with the logo file. |
+| 10 | Logo | Kept as the live site has it: the text wordmark "powerlab.id" in the header and footer, with no icon. The made-up "P" mark and its favicon were removed. If you have a logo file, add it to `public/` and swap it into `src/components/Header.astro` (a comment marks the spot). The live site had no favicon, so none is set. |
 | 11 | `public/og-image.png` | Generated social preview image with tagline and metrics. Swap for a designed one if you have it. |
 | 12 | Metrics in `$` (US dollars) | Kept as published ($300K+, US$86,370). Consider whether Indonesian buyers should also see IDR. |
 | 13 | Language | English only. A Bahasa Indonesia version would likely help local enterprise buyers. |
+| 14 | Featured engagement on `/work` (`FEATURED_ENGAGEMENT` in `src/data/site.ts`) | Anonymous on purpose: "Enterprise client, Indonesia (name under NDA)". No client name, logo, people, prices or quote numbers. Check that the wording fits what your contract lets you say publicly. |
+| 15 | Client roster data | The site ships with no client names. Load the real roster into the database yourself (see "Gated client roster" below). |
+
+## Gated client roster
+
+A card near the bottom of the home page, "Enterprise & Confidential Client Track Record", shows seven blurred placeholder shapes under a lock with the text you asked for, and a **Request Access to Client Roster** button that opens a form (full name, work email, phone or WhatsApp, company optional).
+
+**How it protects the names**
+- The page and its JavaScript contain no client names, logos, logo URLs or alt text. The repo is public, so none were committed anywhere: not in code, tests, comments or this file. The real list lives only in a D1 database table that you fill in.
+- `GET /api/roster` returns the list only to a browser holding a signed session cookie for an approved request, and checks the request is still approved on every call, so setting it back to `rejected` in the database revokes access.
+- Requests go to `POST /api/roster/request`: email, name and phone validated on both sides, a hidden honeypot field, a minimum fill time, optional Cloudflare Turnstile, and rate limits (5 per IP per hour, 3 per email per day, 40 site-wide per hour). Requester details are never written to logs.
+- Emails at `slb.com` and its subdomains are blocked before you are notified (stored as `blocked`, no notification; the visitor sees the normal "received" message). The list is set by `ROSTER_BLOCKED_DOMAINS`, and `ROSTER_BLOCKLIST_MODE=flag` notifies you with a warning instead.
+- You get a notification (Telegram and/or email) with Approve and Reject links. They are HMAC-signed with `ROSTER_SIGNING_SECRET`, expire after 7 days and work once. Opening a link shows a confirmation page and nothing changes until you press the button, so link scanners cannot approve anything.
+- On approval the requester gets a single-use access link by email (which proves they own the address). If email sending is not set up, the approval page shows the link for you to send yourself. Opening it and pressing Unlock sets a 30-day signed, HttpOnly cookie.
+- SLB was removed from the roster on your request; the `slb.com` blocklist stays.
+
+**TODO before it works (nothing was created in Cloudflare)**
+1. The feature needs this repo deployed as a Worker with its server code (`main` in `wrangler.json`). It will not work on the current assets-only Worker `cool-art-166a`; there the card stays locked and the form says requests can't be sent.
+2. Create a D1 database and add it to `wrangler.json` (not changed in this branch):
+   ```json
+   "d1_databases": [{ "binding": "ROSTER_DB", "database_name": "powerlab-roster", "database_id": "<id from wrangler d1 create>" }]
+   ```
+3. Create the tables: `npx wrangler d1 execute powerlab-roster --remote --file=roster/schema.sql`
+4. Load the roster: copy `roster/seed.example.sql` to `roster/seed.local.sql` (gitignored), replace the seven placeholders with the real names, labels and logos (as base64 data URIs), then run `npx wrangler d1 execute powerlab-roster --remote --file=roster/seed.local.sql`. Never commit that file.
+5. Secrets and settings (`npx wrangler secret put <NAME>` for secrets):
+   - `ROSTER_SIGNING_SECRET` (secret, required): a random string of at least 32 characters.
+   - `ROSTER_SITE_ORIGIN`: `https://powerlab.id`.
+   - Notification, at least one: `ROSTER_TELEGRAM_BOT_TOKEN` (secret) and `ROSTER_TELEGRAM_CHAT_ID`; or `ROSTER_RESEND_API_KEY` (secret), `ROSTER_EMAIL_FROM` and `ROSTER_OWNER_EMAIL`.
+   - Optional: `ROSTER_BLOCKED_DOMAINS` (default `slb.com`), `ROSTER_BLOCKLIST_MODE` (`reject` or `flag`), `ROSTER_TURNSTILE_SECRET` with `PUBLIC_TURNSTILE_SITE_KEY` set at build time.
+6. Check your client contracts first. Showing names behind a form is still disclosure: an NDA or a conflict-of-interest clause may forbid naming a client at all, and an approved viewer can screenshot the list.
+
+**Files:** `src/components/ClientRosterCard.astro`, `src/pages/api/roster/` (`index.ts`, `request.ts`, `decide.ts`, `verify.ts`), `src/lib/roster/` (`env.ts`, `crypto.ts`, `http.ts`, `validate.ts`, `tokens.ts`, `notify.ts`), `roster/schema.sql`, `roster/seed.example.sql`, `.gitignore` (ignores `roster/*.local.*` and `private-assets/`), `src/env.d.ts` (type for the optional Turnstile key).
 
 ## Files
 
 **Added**
 - `src/data/site.ts` — all page content in one place
 - `src/layouts/BaseLayout.astro`
+- `src/components/FeaturedEngagement.astro` — anonymous enterprise engagement on `/work`
+- Gated client roster files (see above)
 - `src/components/Hero.astro`, `IndustryStrip.astro`, `SolutionTracks.astro`, `ArchitectureGuide.astro`, `CaseStudyCard.astro`, `CaseStudyGrid.astro`, `ProcessSteps.astro`, `EngagementModels.astro`, `FAQ.astro`, `CTASection.astro`, `OfferGrid.astro`, `PageHero.astro`, `ContactForm.astro`
 - `src/pages/solutions/power-platform.astro`, `src/pages/solutions/full-stack-cloud.astro`, `src/pages/work.astro`, `src/pages/pricing.astro`, `src/pages/contact.astro`, `src/pages/404.astro`
 - `public/og-image.png`, `public/robots.txt`
 - `CHANGELOG_REVAMP.md`
 
 **Rewritten**
-- `src/pages/index.astro`, `src/components/BaseHead.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/styles/global.css`, `src/consts.ts`, `public/favicon.svg`, `README.md`
+- `src/pages/index.astro`, `src/components/BaseHead.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/styles/global.css`, `src/consts.ts`, `README.md`, `src/pages/work.astro`
 - `astro.config.mjs` — `site` set to https://powerlab.id (nothing else changed)
 - `package.json` / `package-lock.json` — added dev dependency `@astrojs/check`, a `typecheck` script, and an `overrides` entry pinning `@astrojs/language-server` to 2.16.16, because the newest version crashes `astro check` with Astro 5.16. You can drop the override after upgrading Astro.
 
 **Removed (starter template content)**
 - Demo blog: `src/pages/blog/`, `src/content/`, `src/content.config.ts`, `src/layouts/BlogPost.astro`, `src/pages/rss.xml.js`
 - Lorem ipsum `src/pages/about.astro`, `src/components/HeaderLink.astro`, `src/components/FormattedDate.astro`
+- `public/favicon.svg` (the starter's Astro icon; the live site has no favicon)
 - Placeholder images `public/blog-placeholder-*.jpg` and the Atkinson fonts (the site now uses the system font stack)
 
-**Untouched:** `wrangler.json`, `tsconfig.json`, `worker-configuration.d.ts`, `src/env.d.ts`. The `@astrojs/mdx` and `@astrojs/rss` packages are now unused and can be removed later.
+**Untouched:** `wrangler.json`, `tsconfig.json`, `worker-configuration.d.ts`. `src/env.d.ts` only gained the Turnstile key type. The `@astrojs/mdx` and `@astrojs/rss` packages are now unused and can be removed later.
 
 ## Before going live
 
-1. Fill placeholders 1, 2 and 4 to 8 above.
+1. Fill placeholders 1, 2 and 4 to 8 above, and do the roster TODO list if you want the gated card live.
 2. Run `npm run dev` and review every page on desktop and mobile.
 3. Decide how to deploy: point the powerlab.id domain at a Worker built from this repo, or replace the files in `cool-art-166a`. Either way, keep the current live site until the new one is checked on a preview URL.
 4. Optional next steps: a server-side form endpoint (for example a Cloudflare Worker that stores briefs in D1 and emails you) instead of mailto, analytics on the "Start a project" clicks, and a Bahasa Indonesia version.

@@ -22,7 +22,11 @@ Built with [Astro](https://astro.build) and the Cloudflare adapter. Pages are pr
 - `src/pages/`: page layout and page-specific copy.
 - `src/components/`: shared sections (hero, solution tracks, architecture guide, case studies, engagements, FAQ, CTA, contact form).
 - `src/styles/global.css`: design tokens (brand violet `#8c52ff`) and base styles.
-- `public/`: favicon, Open Graph image, robots.txt.
+- `public/`: Open Graph image, robots.txt.
+
+## Client roster
+
+The home page's gated client roster reads names and logos from the `ROSTER_DB` D1 database at request time. No client data is kept in this repo. Setup (database, schema, seed, secrets) is in `CHANGELOG_REVAMP.md` under "Gated client roster". Keep real data in `roster/seed.local.sql`, which git ignores.
 
 ## Pages
 
@@ -31,8 +35,9 @@ Built with [Astro](https://astro.build) and the Cloudflare adapter. Pages are pr
 | `/`                           | Positioning, proof, two solution tracks, platform guide, CTA |
 | `/solutions/power-platform`   | Power Platform services and case studies                     |
 | `/solutions/full-stack-cloud` | Custom builds on Azure and Cloudflare                        |
-| `/work`                       | All case studies with results                                |
+| `/work`                       | Featured enterprise engagement and all case studies          |
 | `/pricing`                    | Engagement models and FAQ                                    |
 | `/contact`                    | Project brief form (opens a pre-filled email)                |
+| `/api/roster/*`               | Gated client roster (server routes, need D1 and secrets)     |
 
 See `CHANGELOG_REVAMP.md` for the December 2026 revamp and the placeholders still to review.

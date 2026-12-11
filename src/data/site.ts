@@ -274,3 +274,33 @@ export const FAQS = [
 		a: "Mostly operations, logistics, oil and gas, manufacturing, facilities and finance teams. The common thread is a process still running on paper, spreadsheets or email.",
 	},
 ];
+
+/**
+ * Featured enterprise engagement, shown on /work.
+ * Public copy stays anonymous: no client name, logo, people's names, prices or quote numbers.
+ * The client's name belongs only in the gated roster (see README, "Client roster").
+ */
+export const FEATURED_ENGAGEMENT = {
+	label: "Enterprise client, Indonesia (name under NDA)",
+	title: "Eight business applications in about seven months",
+	period: "From December 2025",
+	summary:
+		"A programme of internal business applications built with Power Apps (canvas), SharePoint and Power Automate, covering HR, business travel, employee administration, procurement and corporate governance.",
+	apps: [
+		{ name: "Business travel", detail: "Requests with structured, multi-level approvals." },
+		{ name: "Leave management", detail: "Leave submission and approval workflows." },
+		{
+			name: "Code of conduct",
+			detail: "Integrity pact and conflict-of-interest declarations and testing, with user acceptance testing run with Legal and HR.",
+		},
+		{ name: "Direct purchase procurement", detail: "An app for direct purchase requests." },
+		{ name: "Visitor management", detail: "Built with Power Apps, SharePoint, Microsoft Forms, Power Automate and Power BI." },
+		{
+			name: "Document numbering and management",
+			detail:
+				"Automatic numbering by document type and year, a request, circulation and publish workflow, and a Power BI dashboard, with follow-on change requests.",
+		},
+	],
+	alsoDelivered: "Architecture review board documents and solution designs for the programme.",
+	tools: ["Power Apps (canvas)", "SharePoint", "Power Automate", "Microsoft Forms", "Power BI"],
+} as const;
