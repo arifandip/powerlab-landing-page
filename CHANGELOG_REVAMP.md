@@ -178,3 +178,4 @@ The whole site (English and Bahasa Indonesia) now uses a dark theme with the bra
 - Prices removed: engagement cards no longer show a price line or a "Quoted per scope" fallback, and the price field is gone from the data files.
 - `wrangler.json` now deploys to the existing Worker `cool-art-166a`, the one that serves powerlab.id, with `keep_vars: true` so variables and secrets set in the dashboard survive a deploy.
 - The gated client roster stays in its safe "not configured" state until ROSTER_DB, ROSTER_SIGNING_SECRET and the notifier are set up (steps above).
+- 2026-12-16: repo connected to Worker `cool-art-166a` through Workers Builds. Every push to `main` now deploys powerlab.id.
