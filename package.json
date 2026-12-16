@@ -20,6 +20,7 @@
 		"typescript": "5.9.3"
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
 		"wrangler": "4.88.0"
 	},
 	"engines": {
@@ -33,7 +34,11 @@
 		"check": "astro build && tsc && wrangler deploy --dry-run",
 		"deploy": "wrangler deploy",
 		"dev": "astro dev",
-		"preview": "astro build && wrangler dev"
+		"preview": "astro build && wrangler dev",
+		"typecheck": "astro check && tsc --noEmit"
 	},
-	"type": "module"
+	"type": "module",
+	"overrides": {
+		"@astrojs/language-server": "2.16.16"
+	}
 }

@@ -1,0 +1,364 @@
+---
+// Gated client roster. The page ships only blurred placeholder shapes: no client names, logos,
+// logo URLs or alt text. The real roster comes from GET /api/roster after the owner approves a request.
+import { CONTACT_EMAIL } from '../consts';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+const SLOTS = 7;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].roster;
+const messages = {
+	errName: t.errName,
+	errEmail: t.errEmail,
+	errPhone: t.errPhone,
+	thanks: t.thanks,
+	invalid: t.invalid,
+	rateLimited: t.rateLimited,
+	unavailable: t.unavailable.replace('{contact}', CONTACT_EMAIL),
+};
+---
+
+<section class="section roster-section bg-grid" id="client-roster" aria-labelledby="client-roster-title">
+	<div class="container">
+		<div class="roster-card" data-roster data-lang={lang} data-messages={JSON.stringify(messages)}>
+			<div class="roster-head">
+				<p class="eyebrow">{t.eyebrow}</p>
+				<h2 id="client-roster-title">{t.title}</h2>
+			</div>
+
+			<div class="roster-body">
+				<ul class="roster-grid" data-roster-grid aria-hidden="true">
+					{
+						Array.from({ length: SLOTS }, (_, i) => (
+							<li class="slot">
+								<span class={`shape shape-${i % 3}`} />
+								<span class="bar" />
+								<span class="bar short" />
+							</li>
+						))
+					}
+				</ul>
+
+				<div class="lock" data-roster-lock>
+					<span class="icon-badge lock-icon"><Icon name="lock" /></span>
+					<p>{t.lock}</p>
+					<button type="button" class="btn btn-primary" data-roster-open>{t.open}</button>
+					<p class="lock-status" data-roster-status role="status" aria-live="polite"></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<dialog class="roster-dialog" data-roster-dialog aria-labelledby="roster-dialog-title">
+		<form data-roster-form novalidate>
+			<h3 id="roster-dialog-title">{t.dialogTitle}</h3>
+			<p class="dialog-lead">{t.dialogLead}</p>
+
+			<label>{t.fullName} <input name="fullName" autocomplete="name" required maxlength="120" /></label>
+			<label>{t.email} <input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+			<label>{t.phone} <input name="phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
+			<label>{t.company} <span class="optional">{t.optional}</span><input name="company" autocomplete="organization" maxlength="160" /></label>
+
+			<div class="hp" aria-hidden="true">
+				<label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+			</div>
+			{turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} />}
+
+			<p class="form-error" data-roster-error role="alert"></p>
+			<div class="dialog-actions">
+				<button type="button" class="btn btn-ghost" data-roster-close>{t.cancel}</button>
+				<button type="submit" class="btn btn-primary">{t.send}</button>
+			</div>
+		</form>
+	</dialog>
+</section>
+
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+	type Client = { name: string; label: string; logo: string | null };
+
+	const root = document.querySelector<HTMLElement>('[data-roster]');
+	const grid = document.querySelector<HTMLUListElement>('[data-roster-grid]');
+	const lock = document.querySelector<HTMLElement>('[data-roster-lock]');
+	const status = document.querySelector<HTMLElement>('[data-roster-status]');
+	const dialog = document.querySelector<HTMLDialogElement>('[data-roster-dialog]');
+	const form = document.querySelector<HTMLFormElement>('[data-roster-form]');
+	const errorBox = document.querySelector<HTMLElement>('[data-roster-error]');
+	const lang = root?.dataset.lang === 'id' ? 'id' : 'en';
+	const msg = JSON.parse(root?.dataset.messages ?? '{}') as Record<string, string>;
+	let openedAt = 0;
+
+	function render(clients: Client[]) {
+		if (!grid || !lock) return;
+		grid.replaceChildren(
+			...clients.map((c) => {
+				const li = document.createElement('li');
+				li.className = 'client';
+				if (c.logo) {
+					const img = document.createElement('img');
+					img.src = c.logo;
+					img.alt = '';
+					img.loading = 'lazy';
+					li.appendChild(img);
+				}
+				const name = document.createElement('strong');
+				name.textContent = c.name;
+				li.appendChild(name);
+				if (c.label) {
+					const label = document.createElement('span');
+					label.textContent = c.label;
+					li.appendChild(label);
+				}
+				return li;
+			}),
+		);
+		grid.removeAttribute('aria-hidden');
+		grid.classList.add('unlocked');
+		lock.remove();
+	}
+
+	async function loadRoster() {
+		try {
+			const res = await fetch('/api/roster', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+			if (!res.ok) return;
+			const data = (await res.json()) as { locked?: boolean; clients?: Client[] };
+			if (data.locked === false && Array.isArray(data.clients)) render(data.clients);
+		} catch {
+			/* stays locked */
+		}
+	}
+
+	document.querySelector('[data-roster-open]')?.addEventListener('click', () => {
+		if (!dialog) return;
+		openedAt = Date.now();
+		if (errorBox) errorBox.textContent = '';
+		dialog.showModal();
+	});
+	document.querySelector('[data-roster-close]')?.addEventListener('click', () => dialog?.close());
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form || !errorBox) return;
+		const data = new FormData(form);
+		const value = (k: string) => String(data.get(k) ?? '').trim();
+		const email = value('email');
+		if (value('fullName').length < 2) return void (errorBox.textContent = msg.errName);
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return void (errorBox.textContent = msg.errEmail);
+		if (value('phone').replace(/\D/g, '').length < 7) return void (errorBox.textContent = msg.errPhone);
+
+		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		if (submit) submit.disabled = true;
+		errorBox.textContent = '';
+		try {
+			const res = await fetch('/api/roster/request', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					fullName: value('fullName'),
+					email,
+					phone: value('phone'),
+					company: value('company'),
+					website: value('website'),
+					turnstile: value('cf-turnstile-response'),
+					t: openedAt,
+					lang,
+				}),
+			});
+			if (res.status === 202) {
+				form.reset();
+				dialog?.close();
+				if (status) status.textContent = msg.thanks;
+				return;
+			}
+			errorBox.textContent = res.status === 422 ? msg.invalid : res.status === 429 ? msg.rateLimited : msg.unavailable;
+		} catch {
+			errorBox.textContent = msg.unavailable;
+		} finally {
+			if (submit) submit.disabled = false;
+		}
+	});
+
+	loadRoster();
+</script>
+
+<style>
+	.roster-card {
+		position: relative;
+		background: linear-gradient(180deg, var(--card-hi), var(--card));
+		border: 1px solid var(--line-strong);
+		border-radius: 24px;
+		box-shadow: var(--shadow);
+		padding: clamp(1.5rem, 3vw, 2.5rem);
+	}
+	.roster-head h2 {
+		margin: 0 0 1.5rem;
+	}
+	.roster-body {
+		position: relative;
+		min-height: 300px;
+	}
+	.roster-grid {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 1rem;
+	}
+	.roster-grid:not(.unlocked) {
+		filter: blur(6px);
+		user-select: none;
+		pointer-events: none;
+	}
+	.slot,
+	.client {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		background: rgba(10, 7, 20, 0.5);
+		padding: 1.25rem 1rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		text-align: center;
+	}
+	.shape {
+		width: 64px;
+		height: 40px;
+		background: #3a3060;
+		border-radius: 8px;
+	}
+	.shape-1 {
+		border-radius: 50%;
+		width: 44px;
+		height: 44px;
+	}
+	.shape-2 {
+		width: 80px;
+		height: 28px;
+	}
+	.bar {
+		width: 80%;
+		height: 10px;
+		border-radius: 5px;
+		background: #2e2650;
+	}
+	.bar.short {
+		width: 50%;
+	}
+	/* Most client logos are drawn for a light background, so each sits on a light tile. */
+	.client img {
+		max-width: 120px;
+		max-height: 48px;
+		object-fit: contain;
+		background: #f5f2fc;
+		padding: 6px 10px;
+		border-radius: 10px;
+		box-sizing: content-box;
+	}
+	.client span {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	.lock {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		text-align: center;
+		padding: 1rem;
+		background: radial-gradient(ellipse at center, rgba(10, 7, 20, 0.85), rgba(10, 7, 20, 0.55) 70%);
+		border-radius: var(--radius-sm);
+		color: var(--ink);
+	}
+	.lock-icon {
+		margin: 0;
+	}
+	.lock p {
+		max-width: 520px;
+		margin: 0;
+		font-weight: 600;
+	}
+	.lock .lock-status {
+		font-weight: 400;
+		color: var(--brand-dark);
+	}
+	.roster-dialog {
+		border: none;
+		border-radius: var(--radius);
+		padding: 0;
+		width: min(460px, calc(100% - 2rem));
+		background: var(--card);
+		color: var(--ink);
+		border: 1px solid var(--line-strong);
+		box-shadow:
+			0 30px 80px rgba(0, 0, 0, 0.6),
+			0 0 48px rgba(140, 82, 255, 0.2);
+	}
+	.roster-dialog::backdrop {
+		background: rgba(5, 3, 12, 0.72);
+		backdrop-filter: blur(4px);
+	}
+	.roster-dialog form {
+		padding: 1.5rem;
+		display: grid;
+		gap: 0.85rem;
+	}
+	.roster-dialog h3 {
+		margin: 0;
+	}
+	.dialog-lead {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.roster-dialog label {
+		display: grid;
+		gap: 0.3rem;
+		font-weight: 600;
+		font-size: 0.92rem;
+	}
+	.roster-dialog input {
+		font: inherit;
+		font-weight: 400;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-sm);
+		background: var(--bg);
+		color: var(--ink);
+	}
+	.roster-dialog input:focus {
+		outline: none;
+		border-color: var(--brand);
+		box-shadow: 0 0 0 3px rgba(140, 82, 255, 0.35);
+	}
+	.optional {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.hp {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.form-error {
+		color: var(--danger);
+		margin: 0;
+		min-height: 1.2em;
+		font-size: 0.9rem;
+	}
+	.dialog-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+</style>

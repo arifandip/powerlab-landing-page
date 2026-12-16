@@ -1,0 +1,60 @@
+---
+import { CONTACT_PATH } from '../consts';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+interface Props {
+	eyebrow: string;
+	title: string;
+	lead: string;
+	showCta?: boolean;
+}
+const { eyebrow, title, lead, showCta = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = UI[lang];
+---
+
+<section class="page-hero bg-grid">
+	<span class="glow" aria-hidden="true"></span>
+	<div class="container">
+		<p class="eyebrow">{eyebrow}</p>
+		<h1>{title}</h1>
+		<p class="lead">{lead}</p>
+		{
+			showCta && (
+				<div class="btn-row">
+					<a href={localizePath(CONTACT_PATH, lang)} class="btn btn-primary">
+						{t.nav.cta} →
+					</a>
+					<a href={localizePath('/work', lang)} class="btn btn-ghost">
+						{t.hero.results}
+					</a>
+				</div>
+			)
+		}
+		<slot />
+	</div>
+</section>
+
+<style>
+	.page-hero {
+		position: relative;
+		overflow: hidden;
+		padding: 5rem 0 4rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.glow {
+		top: -260px;
+		right: -140px;
+		width: 620px;
+		height: 620px;
+	}
+	h1 {
+		max-width: 880px;
+		font-size: clamp(2rem, 4.2vw, 3rem);
+	}
+	.lead {
+		max-width: 720px;
+		margin-bottom: 1.75rem;
+	}
+</style>

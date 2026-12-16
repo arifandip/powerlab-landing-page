@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import OfferGrid from '../components/OfferGrid.astro';
+import CaseStudyGrid from '../components/CaseStudyGrid.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import CTASection from '../components/CTASection.astro';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].pages.powerPlatform;
+const { POWER_PLATFORM_OFFERS } = getContent(lang);
+---
+
+<BaseLayout title={t.title} description={t.description}>
+	<PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} />
+	<OfferGrid eyebrow={t.offersEyebrow} title={t.offersTitle} lead={t.offersLead} offers={POWER_PLATFORM_OFFERS} icons={['layers', 'flow', 'chart', 'doc', 'database', 'users']} />
+	<section class="section section-alt">
+		<div class="container grid grid-2 fit">
+			<div>
+				<p class="eyebrow">{t.fitEyebrow}</p>
+				<h2>{t.fitTitle}</h2>
+			</div>
+			<ul class="check-list big">
+				{t.fitPoints.map((p) => <li>{p}</li>)}
+				<li>{t.fitExternal} <a href={localizePath('/solutions/full-stack-cloud', lang)}>{t.fitExternalLink}</a></li>
+			</ul>
+		</div>
+	</section>
+	<CaseStudyGrid showHeader={true} />
+	<ProcessSteps />
+	<CTASection title={t.cta} />
+</BaseLayout>
+
+<style>
+	.fit {
+		align-items: center;
+	}
+	.big li {
+		font-size: 1.02rem;
+		margin: 0.6rem 0;
+	}
+</style>

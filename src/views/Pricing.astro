@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EngagementModels from '../components/EngagementModels.astro';
+import FAQ from '../components/FAQ.astro';
+import CTASection from '../components/CTASection.astro';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const t = UI[langFromUrl(Astro.url)].pages.pricing;
+---
+
+<BaseLayout title={t.title} description={t.description}>
+	<PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} showCta={false} />
+	<EngagementModels showHeader={false} />
+	<FAQ />
+	<CTASection title={t.ctaTitle} text={t.ctaText} />
+</BaseLayout>

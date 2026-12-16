@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import IndustryStrip from '../components/IndustryStrip.astro';
+import SolutionTracks from '../components/SolutionTracks.astro';
+import ArchitectureGuide from '../components/ArchitectureGuide.astro';
+import CaseStudyGrid from '../components/CaseStudyGrid.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import EngagementModels from '../components/EngagementModels.astro';
+import FAQ from '../components/FAQ.astro';
+import CTASection from '../components/CTASection.astro';
+import ClientRosterCard from '../components/ClientRosterCard.astro';
+---
+
+<BaseLayout>
+	<Hero />
+	<IndustryStrip />
+	<SolutionTracks />
+	<ArchitectureGuide />
+	<CaseStudyGrid limit={6} />
+	<ProcessSteps />
+	<EngagementModels />
+	<FAQ />
+	<ClientRosterCard />
+	<CTASection />
+</BaseLayout>

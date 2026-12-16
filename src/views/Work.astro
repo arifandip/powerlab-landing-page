@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CaseStudyGrid from '../components/CaseStudyGrid.astro';
+import FeaturedEngagement from '../components/FeaturedEngagement.astro';
+import CTASection from '../components/CTASection.astro';
+import { getContent } from '../data/content';
+import { langFromUrl } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].pages.work;
+const { METRICS } = getContent(lang);
+---
+
+<BaseLayout title={t.title} description={t.description}>
+	<PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} showCta={false}>
+		<ul class="stats">
+			{
+				METRICS.map((m) => (
+					<li>
+						<strong>{m.value}</strong>
+						<span>{m.label}</span>
+					</li>
+				))
+			}
+		</ul>
+	</PageHero>
+	<FeaturedEngagement />
+	<CaseStudyGrid showHeader={false} />
+	<CTASection title={t.cta} />
+</BaseLayout>
+
+<style>
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.stats li {
+		position: relative;
+		overflow: hidden;
+		background: linear-gradient(180deg, rgba(140, 82, 255, 0.12), rgba(22, 16, 41, 0.7));
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-sm);
+		padding: 1.1rem 1.35rem 1.25rem;
+		min-width: 180px;
+		box-shadow: var(--shadow);
+	}
+	.stats li::after {
+		content: '';
+		position: absolute;
+		left: 1.35rem;
+		right: 1.35rem;
+		bottom: 0;
+		height: 2px;
+		background: linear-gradient(90deg, var(--brand), transparent);
+	}
+	.stats strong {
+		display: block;
+		font-size: 2rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+		line-height: 1.1;
+	}
+	.stats span {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+</style>

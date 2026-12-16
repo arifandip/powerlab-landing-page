@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import OfferGrid from '../components/OfferGrid.astro';
+import Icon from '../components/Icon.astro';
+import ArchitectureGuide from '../components/ArchitectureGuide.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import CTASection from '../components/CTASection.astro';
+import { getContent } from '../data/content';
+import { langFromUrl, localizePath } from '../i18n';
+import { UI } from '../i18n/ui';
+
+const lang = langFromUrl(Astro.url);
+const t = UI[lang].pages.fullStack;
+const { FULL_STACK_OFFERS } = getContent(lang);
+---
+
+<BaseLayout title={t.title} description={t.description}>
+	<PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} />
+	<OfferGrid eyebrow={t.offersEyebrow} title={t.offersTitle} offers={FULL_STACK_OFFERS} icons={['code', 'rocket', 'search', 'cloud']} />
+	<section class="section section-alt">
+		<div class="container">
+			<div class="section-head">
+				<p class="eyebrow">{t.stackEyebrow}</p>
+				<h2>{t.stackTitle}</h2>
+			</div>
+			<div class="grid grid-3">
+				{
+					t.stacks.map((s) => (
+						<article class:list={['card', 'accent-top', `tone-${s.tone}`]}>
+							<span class="icon-badge">
+								<Icon name={s.tone === 'az' ? 'cloud' : s.tone === 'cf' ? 'bolt' : 'flow'} />
+							</span>
+							<h3>{s.name}</h3>
+							<p class="stack-text">{s.text}</p>
+							<ul class="check-list">
+								{s.items.map((i) => (
+									<li>{i}</li>
+								))}
+							</ul>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+	<section class="section">
+		<div class="container grid grid-2 why">
+			<div>
+				<p class="eyebrow">{t.whyEyebrow}</p>
+				<h2>{t.whyTitle}</h2>
+				<p class="lead">{t.whyLead}</p>
+			</div>
+			<ul class="check-list big">
+				{t.whyPoints.map((p) => <li>{p}</li>)}
+			</ul>
+		</div>
+	</section>
+	<!-- REVIEW: add full-stack case studies here once published. -->
+	<section class="section section-alt">
+		<div class="container narrow">
+			<p class="eyebrow">{t.casesEyebrow}</p>
+			<h2>{t.casesTitle}</h2>
+			<p class="lead">
+				{t.casesBefore} <a href={localizePath('/work', lang)}>{t.casesLink}</a>
+				{t.casesAfter}
+			</p>
+		</div>
+	</section>
+	<ArchitectureGuide compact={true} />
+	<ProcessSteps />
+	<CTASection title={t.ctaTitle} text={t.ctaText} />
+</BaseLayout>
+
+<style>
+	.stack-text {
+		color: var(--ink-soft);
+	}
+	.why {
+		align-items: center;
+	}
+	.big li {
+		font-size: 1.02rem;
+		margin: 0.6rem 0;
+	}
+	.narrow {
+		max-width: 820px;
+	}
+</style>
