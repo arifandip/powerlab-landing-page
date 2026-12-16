@@ -232,10 +232,6 @@ p {
 }
 
 /* WhatsApp green, deep enough for white text (5.1:1). */
-.btn-whatsapp {
-	background: #15803d;
-	color: #fff;
-}
 
 .btn-row {
 	display: flex;

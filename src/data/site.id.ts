@@ -189,8 +189,6 @@ export const PROCESS_STEPS: ProcessStep[] = [
 	},
 ];
 
-export const PRICE_FALLBACK = "Harga sesuai scope";
-
 export const ENGAGEMENTS: Engagement[] = [
 	{
 		name: "Discovery sprint",
@@ -201,7 +199,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"Desain to-be dan prototipe yang bisa diklik",
 			"Penawaran harga tetap untuk tahap pembangunan",
 		],
-		price: null,
 	},
 	{
 		name: "Pembangunan dengan scope tetap",
@@ -212,7 +209,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"Deployment ke tenant atau akun cloud Anda",
 			"Dokumentasi, pelatihan admin, dan masa pemeliharaan",
 		],
-		price: null,
 		featured: true,
 	},
 	{
@@ -224,7 +220,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"Evaluasi bulanan tentang apa yang perlu ditingkatkan",
 			"Prioritas untuk permintaan baru",
 		],
-		price: null,
 	},
 ];
 

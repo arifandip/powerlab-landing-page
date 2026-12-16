@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, CONTACT_PATH, whatsappUrl } from '../consts';
+import { CONTACT_EMAIL, CONTACT_PATH } from '../consts';
 import { langFromUrl, localizePath } from '../i18n';
 import { UI } from '../i18n/ui';
 
@@ -10,7 +10,6 @@ interface Props {
 const lang = langFromUrl(Astro.url);
 const t = UI[lang];
 const { title = t.cta.title, text = t.cta.text } = Astro.props;
-const wa = whatsappUrl(t.whatsappMessage);
 ---
 
 <section class="cta">
@@ -25,17 +24,9 @@ const wa = whatsappUrl(t.whatsappMessage);
 		</div>
 		<div class="btn-row">
 			<a href={localizePath(CONTACT_PATH, lang)} class="btn btn-light">{t.nav.cta} →</a>
-			{
-				wa ? (
-					<a href={wa} class="btn btn-whatsapp" rel="noopener" target="_blank">
-						{t.cta.whatsapp}
-					</a>
-				) : (
-					<a href={`mailto:${CONTACT_EMAIL}`} class="btn btn-outline-light">
-						{CONTACT_EMAIL}
-					</a>
-				)
-			}
+			<a href={`mailto:${CONTACT_EMAIL}`} class="btn btn-outline-light">
+				{CONTACT_EMAIL}
+			</a>
 		</div>
 		</div>
 	</div>

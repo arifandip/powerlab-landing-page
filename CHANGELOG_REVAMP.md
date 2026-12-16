@@ -25,7 +25,7 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 - **Architecture guide:** when to choose Power Platform, Azure or Cloudflare, with the trade-off for each. This is the bridge between the two offers.
 - **Proof:** 8 case studies with result first, build time and tools. Figures copied exactly as published on the live site.
 - **Engagement models:** Discovery sprint, Fixed-scope build, Managed support. Each card links to the contact form with the engagement pre-selected.
-- **Lead capture:** a project-brief form (name, company, email, role, need, engagement, timeline, description) that opens a pre-filled email to cs@powerlab.id. No backend and nothing stored. WhatsApp buttons appear everywhere once a number is set.
+- **Lead capture:** a project-brief form (name, company, email, role, need, engagement, timeline, description) that opens a pre-filled email to cs@powerlab.id. No backend and nothing stored.
 - **Trust fixes from the live site:** "Five tools" heading over six cards is now "Six capabilities"; "since 2023" removed; "Jakarta" replaced by a location placeholder.
 - **SEO:** canonical URLs on https://powerlab.id, unique title and description per page, Open Graph and Twitter cards with a new 1200x630 image, ProfessionalService and FAQPage structured data, sitemap, robots.txt, 404 page.
 - **Mobile and accessibility:** sticky header with a no-JavaScript mobile menu, skip link, focus styles, reduced-motion support.
@@ -34,10 +34,10 @@ Nothing here touches the live site. The repo is not linked to `cool-art-166a`. D
 
 | # | Where | What to check |
 |---|---|---|
-| 1 | `src/consts.ts` → `WHATSAPP_NUMBER` | Empty, so all WhatsApp buttons are hidden. Add your number (e.g. `62812...`) to show them. |
+| 1 | WhatsApp | Removed on 2026-12-16 at your request. Email is the only contact channel. |
 | 2 | `src/i18n/ui.ts` → `location` (EN and ID) | Shows "Indonesia, remote-first" / "Indonesia, melayani secara remote". Change to Surabaya/Sidoarjo, Jakarta or whatever you want public. |
 | 3 | `src/consts.ts` → `CONTACT_EMAIL` | Uses cs@powerlab.id from the live site. |
-| 4 | `src/data/site.ts` and `src/data/site.id.ts` → `ENGAGEMENTS[].price` | All `null`, so cards show "Quoted per scope" / "Harga sesuai scope". Set e.g. "From IDR 15 million" if you want to publish prices. |
+| 4 | Prices | Removed on 2026-12-16 at your request: prices are confidential, so engagement cards show no price. |
 | 5 | `src/data/site.ts` → `ENGAGEMENTS[].includes` | Drafted deliverables for each model, including "Fixed quote for the build", "Licence and platform updates handled for you", "Priority access for new requests". Confirm these match what you actually offer. |
 | 6 | `src/pages/solutions/full-stack-cloud.astro` | "Full-stack case studies are on the way" section. Replace with real case studies when you can publish them (marked `REVIEW` in the file). |
 | 7 | `src/data/site.ts` → `FULL_STACK_OFFERS`, and the Azure/Cloudflare stack cards on the full-stack page | Service descriptions and named technologies. Remove anything you don't want to sell yet. |
@@ -132,7 +132,7 @@ The whole site (English and Bahasa Indonesia) now uses a dark theme with the bra
 
 **Contrast (WCAG AA)**
 - I checked every text colour against every background it sits on. Body text is 11:1 or higher, secondary text 6.5:1 or higher, and violet text (`#b794ff`) is 6.5:1 or higher.
-- White text on the exact brand violet `#8c52ff` measures 4.4:1, just under the 4.5:1 that AA asks for. So buttons are filled with `#8247fc`, a hair deeper, which gives 4.9:1. `#8c52ff` itself is still used for glows, borders, lines and highlights. The WhatsApp button moved to a deeper green (`#15803d`, 5:1) for the same reason.
+- White text on the exact brand violet `#8c52ff` measures 4.4:1, just under the 4.5:1 that AA asks for. So buttons are filled with `#8247fc`, a hair deeper, which gives 4.9:1. `#8c52ff` itself is still used for glows, borders, lines and highlights.
 
 **To review**
 - I could not look at the pages in a browser here. Run `npm run dev` and check the home page, `/work` and `/id/` on desktop and phone before merging.
@@ -171,3 +171,10 @@ The whole site (English and Bahasa Indonesia) now uses a dark theme with the bra
 2. Run `npm run dev` and review every page on desktop and mobile.
 3. Decide how to deploy: point the powerlab.id domain at a Worker built from this repo, or replace the files in `cool-art-166a`. Either way, keep the current live site until the new one is checked on a preview URL.
 4. Optional next steps: a server-side form endpoint (for example a Cloudflare Worker that stores briefs in D1 and emails you) instead of mailto, and analytics on the "Start a project" clicks.
+
+## 2026-12-16: go-live changes
+
+- WhatsApp removed everywhere (buttons, footer link, number setting). Email (cs@powerlab.id) is the only contact channel. The roster access form now asks for a phone number, without WhatsApp wording.
+- Prices removed: engagement cards no longer show a price line or a "Quoted per scope" fallback, and the price field is gone from the data files.
+- `wrangler.json` now deploys to the existing Worker `cool-art-166a`, the one that serves powerlab.id, with `keep_vars: true` so variables and secrets set in the dashboard survive a deploy.
+- The gated client roster stays in its safe "not configured" state until ROSTER_DB, ROSTER_SIGNING_SECRET and the notifier are set up (steps above).

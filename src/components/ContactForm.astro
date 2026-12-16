@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, whatsappUrl } from '../consts';
+import { CONTACT_EMAIL } from '../consts';
 import { getContent } from '../data/content';
 import { langFromUrl } from '../i18n';
 import { UI } from '../i18n/ui';
@@ -7,7 +7,6 @@ import { UI } from '../i18n/ui';
 const lang = langFromUrl(Astro.url);
 const t = UI[lang].contactForm;
 const { ENGAGEMENTS } = getContent(lang);
-const wa = whatsappUrl(UI[lang].whatsappMessage);
 const mail = t.mail;
 ---
 
@@ -60,13 +59,6 @@ const mail = t.mail;
 	<p class="form-error" id="brief-error" role="alert" hidden>{t.error}</p>
 	<div class="btn-row">
 		<button type="submit" class="btn btn-primary">{t.submit} →</button>
-		{
-			wa && (
-				<a href={wa} class="btn btn-whatsapp" rel="noopener" target="_blank">
-					{t.whatsapp}
-				</a>
-			)
-		}
 	</div>
 	<p class="hint">
 		{t.hintBefore} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{t.hintAfter}

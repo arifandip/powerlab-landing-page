@@ -217,13 +217,10 @@ export interface Engagement {
 	name: string;
 	forWho: string;
 	includes: string[];
-	// REVIEW: set a price string such as "From IDR 15 million". While null, the page shows PRICE_FALLBACK.
-	price: string | null;
 	featured?: boolean;
 }
 
-export const PRICE_FALLBACK = "Quoted per scope";
-
+// Prices are confidential: engagement cards never show a price. Quotes go out privately per scope.
 export const ENGAGEMENTS: Engagement[] = [
 	{
 		name: "Discovery sprint",
@@ -234,7 +231,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"To-be design and clickable prototype",
 			"Fixed quote for the build",
 		],
-		price: null,
 	},
 	{
 		name: "Fixed-scope build",
@@ -245,7 +241,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"Deployment to your tenant or cloud account",
 			"Documentation, admin training and maintenance window",
 		],
-		price: null,
 		featured: true,
 	},
 	{
@@ -257,7 +252,6 @@ export const ENGAGEMENTS: Engagement[] = [
 			"Monthly check-in on what to improve next",
 			"Priority access for new requests",
 		],
-		price: null,
 	},
 ];
 

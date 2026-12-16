@@ -17,9 +17,9 @@ Built with [Astro](https://astro.build) and the Cloudflare adapter. Pages are pr
 
 ## Where to edit content
 
-- `src/consts.ts`: site name, contact email, WhatsApp number.
+- `src/consts.ts`: site name and contact email (email is the only public contact channel).
 - `src/i18n/ui.ts`: all interface text (navigation, headings, buttons, forms, location), in English and Bahasa Indonesia.
-- `src/data/site.ts` (English) and `src/data/site.id.ts` (Bahasa Indonesia): metrics, case studies, service offers, platform guide, process steps, engagement models and prices, FAQ. Change both when you change one.
+- `src/data/site.ts` (English) and `src/data/site.id.ts` (Bahasa Indonesia): metrics, case studies, service offers, platform guide, process steps, engagement models (no prices: pricing is confidential), FAQ. Change both when you change one.
 - `src/views/`: page layouts, shared by both languages. `src/pages/` holds the English routes and `src/pages/id/` the Indonesian ones.
 - `src/components/`: shared sections (hero, solution tracks, architecture guide, case studies, engagements, FAQ, CTA, contact form).
 - `src/styles/global.css`: design tokens (dark theme, brand violet `#8c52ff`) and base styles.

@@ -32,7 +32,7 @@ function ownerText(s: RequestSummary): string {
 		"",
 		`Name: ${s.fullName}`,
 		`Email: ${s.email}`,
-		`Phone/WhatsApp: ${s.phone}`,
+		`Phone: ${s.phone}`,
 		`Company: ${s.company || "-"}`,
 		`Language: ${s.lang === "id" ? "Bahasa Indonesia" : "English"}`,
 		"",
@@ -79,7 +79,7 @@ function teamsPayload(s: RequestSummary) {
 			facts: [
 				{ title: "Name", value: md(s.fullName) },
 				{ title: "Email", value: md(s.email) },
-				{ title: "Phone/WhatsApp", value: md(s.phone) },
+				{ title: "Phone", value: md(s.phone) },
 				{ title: "Company", value: md(s.company || "-") },
 				{ title: "Language", value: s.lang === "id" ? "Bahasa Indonesia" : "English" },
 			],

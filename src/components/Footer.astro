@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, CONTACT_PATH, SITE_NAME, whatsappUrl } from '../consts';
+import { CONTACT_EMAIL, CONTACT_PATH, SITE_NAME } from '../consts';
 import { langFromUrl, localizePath } from '../i18n';
 import { UI } from '../i18n/ui';
 
@@ -7,7 +7,6 @@ const lang = langFromUrl(Astro.url);
 const t = UI[lang];
 const l = (p: string) => localizePath(p, lang);
 const year = new Date().getFullYear();
-const wa = whatsappUrl(t.whatsappMessage);
 ---
 
 <footer class="site-footer">
@@ -34,15 +33,6 @@ const wa = whatsappUrl(t.whatsappMessage);
 			<p class="footer-head">{t.footer.talk}</p>
 			<ul>
 				<li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
-				{
-					wa && (
-						<li>
-							<a href={wa} rel="noopener" target="_blank">
-								WhatsApp
-							</a>
-						</li>
-					)
-				}
 				<li><a href={l(CONTACT_PATH)}>{t.footer.brief}</a></li>
 			</ul>
 		</div>

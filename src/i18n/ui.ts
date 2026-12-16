@@ -27,7 +27,6 @@ const en = {
 		language: "Language",
 		skip: "Skip to content",
 	},
-	whatsappMessage: "Hi Powerlab, I'd like to talk about a project.",
 	footer: {
 		blurb:
 			"Power Platform systems and custom full-stack builds on Azure and Cloudflare for operations, logistics, oil and gas, manufacturing and finance teams.",
@@ -113,7 +112,6 @@ const en = {
 	cta: {
 		title: "Got a process still running on paper, spreadsheets or email?",
 		text: "Send us a short brief. We'll reply with an honest view on whether Power Platform, a custom build or nothing at all is the right move.",
-		whatsapp: "Chat on WhatsApp",
 	},
 	featured: { eyebrow: "Featured engagement", tools: "Tools used" },
 	contactForm: {
@@ -139,7 +137,6 @@ const en = {
 		messagePlaceholder: "What happens today, who is involved, and what you want to change.",
 		error: "Please add your name, a valid email and a short description.",
 		submit: "Send project brief",
-		whatsapp: "WhatsApp instead",
 		hintBefore: "This opens your email app with the brief filled in, addressed to",
 		hintAfter: ". Nothing is stored on this site.",
 		mail: {
@@ -162,14 +159,14 @@ const en = {
 		dialogLead: "Each request is reviewed by hand. If it is approved, a single-use access link goes to your work email.",
 		fullName: "Full name",
 		email: "Work email",
-		phone: "Phone number / WhatsApp",
+		phone: "Phone number",
 		company: "Company name",
 		optional: "(optional)",
 		cancel: "Cancel",
 		send: "Send request",
 		errName: "Please enter your full name.",
 		errEmail: "Please enter a valid work email.",
-		errPhone: "Please enter a phone or WhatsApp number.",
+		errPhone: "Please enter a phone number.",
 		thanks: "Thank you. Your request is in for review. If it is approved, an access link will reach your work email.",
 		invalid: "Please check your name, email and phone number.",
 		rateLimited: "Too many requests right now. Please try again later.",
@@ -325,7 +322,6 @@ const id: UiCopy = {
 		language: "Bahasa",
 		skip: "Langsung ke konten",
 	},
-	whatsappMessage: "Halo Powerlab, saya ingin berdiskusi tentang sebuah proyek.",
 	footer: {
 		blurb:
 			"Sistem Power Platform dan pengembangan full-stack kustom di Azure dan Cloudflare untuk tim operasional, logistik, minyak dan gas, manufaktur, dan keuangan.",
@@ -411,7 +407,6 @@ const id: UiCopy = {
 	cta: {
 		title: "Masih ada proses yang berjalan dengan kertas, spreadsheet, atau email?",
 		text: "Kirim brief singkat. Kami akan memberi pandangan jujur: apakah Power Platform, pengembangan kustom, atau justru tidak perlu apa-apa yang paling tepat.",
-		whatsapp: "Chat via WhatsApp",
 	},
 	featured: { eyebrow: "Proyek unggulan", tools: "Tools yang digunakan" },
 	contactForm: {
@@ -437,7 +432,6 @@ const id: UiCopy = {
 		messagePlaceholder: "Apa yang terjadi saat ini, siapa saja yang terlibat, dan apa yang ingin Anda ubah.",
 		error: "Mohon isi nama, email yang valid, dan deskripsi singkat.",
 		submit: "Kirim brief proyek",
-		whatsapp: "Lewat WhatsApp saja",
 		hintBefore: "Formulir ini membuka aplikasi email Anda dengan brief yang sudah terisi, ditujukan ke",
 		hintAfter: ". Tidak ada data yang disimpan di situs ini.",
 		mail: {
@@ -460,14 +454,14 @@ const id: UiCopy = {
 		dialogLead: "Setiap permintaan ditinjau secara manual. Jika disetujui, tautan akses sekali pakai akan dikirim ke email kantor Anda.",
 		fullName: "Nama lengkap",
 		email: "Email kantor",
-		phone: "Nomor telepon / WhatsApp",
+		phone: "Nomor telepon",
 		company: "Nama perusahaan",
 		optional: "(opsional)",
 		cancel: "Batal",
 		send: "Kirim permintaan",
 		errName: "Mohon isi nama lengkap Anda.",
 		errEmail: "Mohon isi email kantor yang valid.",
-		errPhone: "Mohon isi nomor telepon atau WhatsApp.",
+		errPhone: "Mohon isi nomor telepon.",
 		thanks: "Terima kasih. Permintaan Anda sedang ditinjau. Jika disetujui, tautan akses akan dikirim ke email kantor Anda.",
 		invalid: "Mohon periksa kembali nama, email, dan nomor telepon Anda.",
 		rateLimited: "Terlalu banyak permintaan saat ini. Silakan coba lagi nanti.",

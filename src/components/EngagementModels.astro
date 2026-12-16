@@ -10,7 +10,7 @@ interface Props {
 const { showHeader = true } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = UI[lang].engagements;
-const { ENGAGEMENTS, PRICE_FALLBACK } = getContent(lang);
+const { ENGAGEMENTS } = getContent(lang);
 const contact = localizePath(CONTACT_PATH, lang);
 ---
 
@@ -32,7 +32,6 @@ const contact = localizePath(CONTACT_PATH, lang);
 						{e.featured && <span class="badge">{t.badge}</span>}
 						<h3>{e.name}</h3>
 						<p class="for">{e.forWho}</p>
-						<p class="price">{e.price ?? PRICE_FALLBACK}</p>
 						<ul class="check-list">
 							{e.includes.map((x) => (
 								<li>{x}</li>
@@ -83,11 +82,6 @@ const contact = localizePath(CONTACT_PATH, lang);
 	.for {
 		color: var(--ink-soft);
 		font-size: 0.95rem;
-	}
-	.price {
-		font-size: 1.25rem;
-		font-weight: 800;
-		color: var(--ink);
-		margin: 0.25rem 0 0.75rem;
+		margin-bottom: 0.75rem;
 	}
 </style>
